@@ -11,7 +11,7 @@ spreadsheet.
 | Committed copies | `fixtures/solrise_erp/vendors.csv` (master), `fixtures/solrise_erp/store_vendors.csv` (links) |
 | Parser | `scripts/parse_vendors.py` (workbook -> the two CSVs) |
 | Importer | `scripts/import_vendors.py`, wrapped by `scripts/import_vendors.sh` |
-| DocTypes | `Vendor`, `Vendor Category` (master); `Store Vendor` (child table on `Customer`) |
+| DocTypes | `Vendor`, `Vendor Category`, `Utility Provider`, `Utility Provider Category`, `Vendor Invoice`; `Store Vendor` / `Store Utility Provider` (child tables on `Customer`) |
 | Vendors | 72 |
 | Store links | 432, across 36 stores |
 
@@ -119,3 +119,41 @@ account number or note typed in the Desk survives a re-run.
 | `import_vendors.py`, first run | vendors created, links added |
 | `import_vendors.py`, re-run | complete no-op |
 | `verify_app_layer.py` | `DocType 'Vendor'`, `'Vendor Category'`, `'Store Vendor'`, `Customer.service_vendors field`, vendor count and link count all OK |
+
+## 7. Utility Providers
+
+The operator splits these parties in two: supply **Vendors** and **Utility Providers**
+(electricity, water, gas, ...). `Utility Provider` is a mirror of `Vendor`:
+
+* `Utility Provider` carries the same fields as `Vendor` (`provider_name`,
+  `provider_category`, terms, contact, account number, notes), with its own
+  `Utility Provider Category` master;
+* `Customer.utility_providers` is a `Store Utility Provider` child table with the
+  same shape as `service_vendors` (provider, category, account number, terms,
+  active, notes).
+
+Both masters are importable (`allow_import`) and the importer seeds no rows beyond
+the starter category lists; the operator uploads the utility data separately.
+
+## 8. Vendor Invoices
+
+A `Vendor Invoice` is a light record-keeping document. It is **not** ERPNext's
+`Purchase Invoice`, which is built on `Supplier` + Company + the ledger this
+deployment avoids (section 1).
+
+```
+Vendor Invoice
+    vendor_type   -> "Vendor" or "Utility Provider"
+    vendor        -> Dynamic Link to that DocType
+    store         -> Link to Customer
+    invoice_date  -> Date
+    amount        -> Currency
+    receipt       -> Attach (image or PDF)
+    notes         -> Small Text
+```
+
+* The list is sorted by **date descending**; the standard New button creates one.
+* The **store form** and the **Vendor / Utility Provider forms** each carry an
+  `invoices` HTML panel (a Custom Field created by `ensure_invoice_fields()`).
+  `public/js/invoices.js`, loaded through the `doctype_js` hook, fills it with that
+  record's invoices and a **New Invoice** button pre-filled with the record.

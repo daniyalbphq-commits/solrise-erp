@@ -308,6 +308,34 @@ def check_vendors():
     elif vendors:
         warn("store vendor links", "no store lists a vendor - run scripts/import_vendors.sh")
 
+    # Utility providers are a mirror of vendors, and Vendor Invoice is the per-store
+    # / per-vendor invoice record with its receipt attachment (docs/20).
+    for doctype in (
+        "Utility Provider",
+        "Utility Provider Category",
+        "Store Utility Provider",
+        "Vendor Invoice",
+    ):
+        check(f"DocType {doctype!r}", frappe.db.exists("DocType", doctype))
+
+    check(
+        "Customer.utility_providers field",
+        field_exists("Customer", "utility_providers"),
+        "the child table that lists a store's utility providers",
+    )
+    for doctype in ("Customer", "Vendor", "Utility Provider"):
+        check(
+            f"{doctype}.invoices field",
+            field_exists(doctype, "invoices"),
+            "the HTML panel that shows this record's vendor invoices",
+        )
+
+    invoices = count("Vendor Invoice") if frappe.db.exists("DocType", "Vendor Invoice") else 0
+    if invoices:
+        ok("vendor invoices", f"{invoices} invoice(s)")
+    elif frappe.db.exists("DocType", "Vendor Invoice"):
+        warn("vendor invoices", "no invoices yet")
+
 
 def main():
     frappe.init(site=SITE, sites_path=SITES_PATH)
