@@ -16,7 +16,16 @@
 # some other process rewrites underneath it.
 #
 #   branch                                     commit
-solrise_erp-app                                a91ccd6782c78a2282f766ad115c74c28fa7d386
+solrise_erp-app                                20b28072f284b7757594bd69806a59bcffd5824e
+
+# 2026-12-22  `Customer` -> `Stores` via a `Translation`, not a Property Setter.
+#             Frappe has no `label` field on a DocType (`Meta.label` does not
+#             exist and `tabDocType` has no label column), so the earlier Property
+#             Setter was a no-op. The Desk renders a DocType name through
+#             `__(this.doctype)`, so `branding.ensure_doctype_labels()` now writes
+#             a `Translation` (`en`: Customer -> Stores) and clears the translation
+#             cache; `ensure_link_labels()` still relabels the workspace links.
+#
 
 # 2026-12-22  Vendor invoices + Utility Providers. The operator splits vendor
 #             parties into supply `Vendor`s and `Utility Provider`s, so
