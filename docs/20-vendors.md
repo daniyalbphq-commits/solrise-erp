@@ -153,6 +153,10 @@ Vendor Invoice
 ```
 
 * The list is sorted by **date descending**; the standard New button creates one.
+* Saving is **refused** when the chosen vendor / utility provider is not linked to
+  the chosen store: it must be in the store's `service_vendors` (Vendor) or
+  `utility_providers` (Utility Provider) table. `VendorInvoice.validate()` checks
+  it server-side.
 * The **store form** and the **Vendor / Utility Provider forms** each carry an
   `invoices` HTML panel (a Custom Field created by `ensure_invoice_fields()`).
   `public/js/invoices.js`, loaded through the `doctype_js` hook, fills it with that
