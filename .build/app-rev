@@ -16,7 +16,18 @@
 # some other process rewrites underneath it.
 #
 #   branch                                     commit
-solrise_erp-app                                6573b5844c497bbab63de2f9bf4de371fa9dbaf1
+solrise_erp-app                                8f972a83790800e3e44ea847a5ba596f93fd0252
+
+# 2026-12-22  `Customer` is relabelled `Stores`. Stores are `Customer` records in
+#             this deployment (docs/18), so the Desk saying "Customer" pointed at
+#             the wrong record. `branding.ensure_doctype_labels()` adds a Property
+#             Setter on Customer (`label = Stores`) and
+#             `branding.ensure_link_labels()` relabels the workspace links and
+#             shortcuts that still read `Customer`; both re-apply from
+#             `after_migrate`, like the rest of the branding. The technical
+#             DocType name is unchanged - every link and report still points at
+#             `Customer`.
+#
 
 # 2026-10-17  Vendor management. A custom `Vendor` DocType (deliberately not
 #             ERPNext's `Supplier`, which needs an accounts-payable ledger this
