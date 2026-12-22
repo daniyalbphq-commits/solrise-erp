@@ -166,3 +166,22 @@ Vendor Invoice
   Utility Provider each have an **Invoices** tab. The tabs are Tab Break /
   Section Break Custom Fields, and each existing field is re-pointed into its tab
   (`insert_after`).
+
+## 9. Loading the utility providers
+
+| | |
+|---|---|
+| Source | `Utilities.xlsx` (the operator's utility payment log) |
+| Committed copies | `fixtures/solrise_erp/utility_providers.csv`, `fixtures/solrise_erp/store_utility_providers.csv` |
+| Parser | `scripts/parse_utilities.py` |
+| Importer | `scripts/import_utilities.py`, wrapped by `scripts/import_utilities.sh` |
+
+The workbook is a payment log, not a clean list. The parser extracts:
+
+* **36 Utility Providers** from the `Vendor / Payee` column, folding the case and
+  spelling variants (`montana Dakota Utilities`, `City Of bismarck`,
+  `Verendrye Electr`, ...);
+* **47 store x provider links** with the per-store account number, only where the
+  store resolves to a `Solrise NN` (or a known street/nickname phrase). Rows whose
+  store is ambiguous (`Minot`, `Montana`, `Rebel`, `North Broadway`, ...) are left
+  out and reported by the parser, not guessed.
