@@ -16,7 +16,17 @@
 # some other process rewrites underneath it.
 #
 #   branch                                     commit
-solrise_erp-app                                2b76cfc3c0c5389c0e712a58bd201c73f132b6eb
+solrise_erp-app                                d68f69ecbd690d2ddabef9e6ef515989f5a88a34
+
+# 2026-12-22  Vendor Invoice name standard. New invoices are named
+#             `store-55-tour-ice-2026-12-22-1766411600123`: the store number,
+#             the vendor/utility-provider slug, the invoice date and an epoch
+#             millisecond suffix (bumped if two saves land in the same
+#             millisecond). `VendorInvoice.autoname()` builds it through
+#             `doctype/vendor_invoice/naming.py`; the naming rule is now "By
+#             script" and the old `naming_series` field is gone. Existing
+#             invoices keep their old names. docs/20 section 8.
+#
 
 # 2026-12-22  Form tabs for vendors / utilities / invoices. Customer gets
 #             `Vendors`, `Utilities` and `Invoices` tabs; Vendor and Utility

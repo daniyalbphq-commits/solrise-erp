@@ -153,6 +153,22 @@ Vendor Invoice
 ```
 
 * The list is sorted by **date descending**; the standard New button creates one.
+* The document name is a readable, unique standard generated on first save by
+  `VendorInvoice.autoname()` (`doctype/vendor_invoice/naming.py`):
+
+  ```
+  store-55-tour-ice-2026-12-22-1766411600123
+  │        │         │          └ epoch milliseconds
+  │        │         └ invoice_date (YYYY-MM-DD)
+  │        └ vendor / utility provider name, slugified
+  └ store: "Solrise 55" -> "store-55"
+  ```
+
+  The trailing epoch-millisecond stamp keeps two invoices for the same store,
+  vendor and date distinct; if that millisecond is already taken it is bumped
+  by one until the name is free. The readable parts are lower-case ASCII with
+  hyphens and capped so the full name stays inside Frappe's 140-character name
+  limit. Existing invoices keep the names they already had.
 * Saving is **refused** when the chosen vendor / utility provider is not linked to
   the chosen store: it must be in the store's `service_vendors` (Vendor) or
   `utility_providers` (Utility Provider) table. `VendorInvoice.validate()` checks
