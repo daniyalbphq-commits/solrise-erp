@@ -45,10 +45,11 @@ SINGLES = [
 # Workspace labels/titles the upstream app resyncs on every `bench migrate`.
 UPSTREAM_PREFIXES = ("ERPNext", "Frappe")
 
-# DocType-level relabels. A `Customer` *is* a store in this deployment (docs/18), so
+# DocType display labels. A `Customer` *is* a store in this deployment (docs/18), so
 # the Desk should say so - the upstream word sends people looking for another
-# record. Applied as a `Property Setter` because that is how Frappe wants an
-# upstream DocType customised, and it survives an app upgrade that rewrites it.
+# record. A DocType has no `label` field, so the label is a `Translation` row
+# (`Customer` -> `Stores` for the site language); the technical name stays
+# `Customer` so every link and report still resolves.
 DOCTYPE_LABELS = (
 	("Customer", "Stores"),
 )
@@ -210,54 +211,60 @@ def ensure_workspace_branding():
 
 
 def ensure_doctype_labels():
-	"""Relabel upstream DocTypes via `Property Setter`; return the changed names.
+	"""Relabel upstream DocTypes in the Desk; return the changed names.
 
-	A DocType's label is what the Desk calls its records. `Customer` is the store in
-	this deployment, so it is renamed `Stores`. The technical DocType name is left
-	alone - every link and report still points at `Customer`.
+	Frappe has no `label` field on a DocType: its display name is its `name`,
+	localised through `__(...)`. A `Translation` row for the site language is what
+	changes what the Desk calls it without renaming the DocType - renaming would
+	rewrite every link, report and permission that points at `Customer`.
+
+	The technical DocType stays `Customer`; only the label the UI shows becomes
+	`Stores`.
 	"""
 	changed = []
 	try:
-		if not frappe.db.exists("DocType", "Property Setter"):
+		if not frappe.db.exists("DocType", "Translation"):
 			return changed
+		lang = frappe.db.get_single_value("System Settings", "language") or "en"
 		for doctype, label in DOCTYPE_LABELS:
 			if not frappe.db.exists("DocType", doctype):
 				continue
 			try:
 				rows = frappe.get_all(
-					"Property Setter",
-					filters={
-						"doc_type": doctype,
-						"doctype_or_field": "DocType",
-						"property": "label",
-					},
-					fields=["name", "field_name", "value"],
+					"Translation",
+					filters={"language": lang, "source_text": doctype},
+					fields=["name", "translated_text", "context"],
 				)
 				existing = next(
-					(r for r in rows if not (r.get("field_name") or "")), None
+					(r for r in rows if not (r.get("context") or "")), None
 				)
-				if existing and (existing.get("value") or "") == label:
+				if existing and (existing.get("translated_text") or "") == label:
 					continue
 				if existing:
-					doc = frappe.get_doc("Property Setter", existing.get("name"))
+					doc = frappe.get_doc("Translation", existing.get("name"))
 				else:
-					doc = frappe.new_doc("Property Setter")
-					doc.doctype_or_field = "DocType"
-					doc.doc_type = doctype
-					doc.field_name = ""
-					doc.property = "label"
-					doc.property_type = "Data"
-				doc.value = label
+					doc = frappe.new_doc("Translation")
+					doc.language = lang
+					doc.source_text = doctype
+				doc.translated_text = label
 				if doc.get("__islocal"):
 					doc.insert(ignore_permissions=True)
 				else:
 					doc.save(ignore_permissions=True)
 				changed.append(doctype)
-				frappe.logger().info("branding: DocType %s relabelled -> %s", doctype, label)
+				frappe.logger().info(
+					"branding: DocType %s labelled -> %s (%s)", doctype, label, lang
+				)
 			except Exception:
 				_log_error("Solrise branding: relabel {0}".format(doctype))
 		if changed:
 			frappe.db.commit()
+			try:
+				from frappe.translate import clear_cache as clear_translations
+
+				clear_translations()
+			except Exception:
+				pass
 			frappe.clear_cache()
 	except Exception:
 		_log_error("Solrise branding: ensure_doctype_labels")
