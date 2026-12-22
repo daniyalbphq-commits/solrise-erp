@@ -61,6 +61,16 @@ web_include_js = [
 ]
 web_include_css = [_asset_url("css/solrise_portal.css")]
 
+# --- invoice panel ----------------------------------------------------------------
+# A store (Customer) and the two vendor masters show the Vendor Invoices that belong
+# to them. One script serves all three forms; it only acts when the DocType is one of
+# these and the `invoices` HTML field exists (docs/20).
+doctype_js = {
+	"Customer": "public/js/invoices.js",
+	"Vendor": "public/js/invoices.js",
+	"Utility Provider": "public/js/invoices.js",
+}
+
 # --- boot ------------------------------------------------------------------------
 # Rewrites the app title/logo the platform attaches after boot_session (docs/10).
 boot_session = "solrise_erp.boot.boot_session"

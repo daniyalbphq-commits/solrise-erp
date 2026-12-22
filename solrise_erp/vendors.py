@@ -10,11 +10,23 @@ uses. `Vendor` is a small, standalone master, and each store carries the vendors
 uses in a `Store Vendor` child table - the store's own account number and terms
 included, because those differ per location.
 
-This module owns the three pieces the app must re-assert on every migrate:
+The operator splits those parties in two: supply **Vendors** and **Utility
+Providers** (electricity, water, gas, ...). `Utility Provider` is a mirror of
+`Vendor` - same fields, its own category master and its own per-store child table -
+so the two are kept apart without sharing a single list.
 
-* the starter `Vendor Category` list,
-* the `Customer.service_vendors` child-table field, and
-* a `Solrise Vendors` workspace to find the master in.
+`Vendor Invoice` is a light record-keeping document per store and vendor: a date,
+an amount and the scanned receipt. It is deliberately **not** ERPNext's
+`Purchase Invoice`, which is built on `Supplier` + Company + the ledger (the
+Supplier module this deployment avoids). Vendor Invoices show up on the store and
+on the vendor they belong to.
+
+This module owns the pieces the app must re-assert on every migrate:
+
+* the starter `Vendor Category` / `Utility Provider Category` lists,
+* the `Customer.service_vendors` / `Customer.utility_providers` child-table fields,
+* the `invoices` HTML panel on Customer, Vendor and Utility Provider, and
+* a `Solrise Vendors` workspace to find the masters in.
 
 Every function is idempotent and never overwrites an operator's edit.
 """
@@ -30,6 +42,17 @@ TABLE_DOCTYPE = "Store Vendor"
 CUSTOMER_DOCTYPE = "Customer"
 CUSTOMER_FIELD = "service_vendors"
 CUSTOMER_FIELD_LABEL = "Service Vendors"
+
+UTILITY_DOCTYPE = "Utility Provider"
+UTILITY_CATEGORY_DOCTYPE = "Utility Provider Category"
+UTILITY_TABLE_DOCTYPE = "Store Utility Provider"
+CUSTOMER_UTILITY_FIELD = "utility_providers"
+CUSTOMER_UTILITY_FIELD_LABEL = "Utility Providers"
+
+INVOICE_DOCTYPE = "Vendor Invoice"
+INVOICE_FIELD = "invoices"
+INVOICE_FIELD_LABEL = "Invoices"
+
 WORKSPACE = "Solrise Vendors"
 
 #: A starting taxonomy, not a fixed one. The operator adds, renames or disables
@@ -48,6 +71,15 @@ CATEGORIES = (
 	"Other",
 )
 
+UTILITY_CATEGORIES = (
+	"Electricity",
+	"Water",
+	"Gas",
+	"Internet / Telephone",
+	"Waste / Sanitation",
+	"Other",
+)
+
 WORKSPACE_ROLES = ("Solrise Admin", "Solrise Super Admin", "Support Manager")
 
 SHORTCUTS = (
@@ -58,6 +90,20 @@ SHORTCUTS = (
 		"link_to": CATEGORY_DOCTYPE,
 		"doc_view": "List",
 		"color": "Green",
+	},
+	{
+		"type": "DocType",
+		"label": "Utility Providers",
+		"link_to": UTILITY_DOCTYPE,
+		"doc_view": "List",
+		"color": "Yellow",
+	},
+	{
+		"type": "DocType",
+		"label": "Invoices",
+		"link_to": INVOICE_DOCTYPE,
+		"doc_view": "List",
+		"color": "Purple",
 	},
 	{
 		"type": "DocType",
@@ -72,6 +118,16 @@ LINKS = (
 	{"type": "Card Break", "label": "Vendors"},
 	{"type": "Link", "label": "Vendor", "link_to": VENDOR_DOCTYPE, "link_type": "DocType"},
 	{"type": "Link", "label": "Vendor Category", "link_to": CATEGORY_DOCTYPE, "link_type": "DocType"},
+	{"type": "Card Break", "label": "Utility Providers"},
+	{"type": "Link", "label": "Utility Provider", "link_to": UTILITY_DOCTYPE, "link_type": "DocType"},
+	{
+		"type": "Link",
+		"label": "Utility Provider Category",
+		"link_to": UTILITY_CATEGORY_DOCTYPE,
+		"link_type": "DocType",
+	},
+	{"type": "Card Break", "label": "Invoices"},
+	{"type": "Link", "label": "Vendor Invoice", "link_to": INVOICE_DOCTYPE, "link_type": "DocType"},
 	{"type": "Card Break", "label": "Stores"},
 	{"type": "Link", "label": "Customer", "link_to": CUSTOMER_DOCTYPE, "link_type": "DocType"},
 )
@@ -85,70 +141,132 @@ def _log_error(title):
 		pass
 
 
-def ensure_vendor_categories():
-	"""Insert any starter `Vendor Category` that is missing; return the new names.
-
-	Never re-enables or rewrites an existing row, so disabling one is a decision
-	that survives a migrate.
-	"""
+def _ensure_categories(doctype, names):
+	"""Insert any missing starter row of a category master; return the new names."""
 	created = []
 	try:
-		if not frappe.db.exists("DocType", CATEGORY_DOCTYPE):
+		if not frappe.db.exists("DocType", doctype):
 			return created
-		for name in CATEGORIES:
-			if frappe.db.exists(CATEGORY_DOCTYPE, name):
+		for name in names:
+			if frappe.db.exists(doctype, name):
 				continue
-			doc = frappe.new_doc(CATEGORY_DOCTYPE)
+			doc = frappe.new_doc(doctype)
 			doc.category_name = name
 			doc.enabled = 1
 			doc.insert(ignore_permissions=True)
 			created.append(name)
 		if created:
 			frappe.db.commit()
-			frappe.logger().info("vendors: seeded categories %s", created)
+			frappe.logger().info("vendors: seeded %s %s", doctype, created)
 	except Exception:
-		_log_error("Solrise vendors: ensure_vendor_categories")
+		_log_error("Solrise vendors: _ensure_categories %s" % doctype)
 	return created
 
 
-def ensure_customer_vendor_field():
-	"""Create the `Customer.service_vendors` child-table field; return its name.
+def ensure_vendor_categories():
+	"""Insert any starter `Vendor Category` that is missing; return the new names."""
+	return _ensure_categories(CATEGORY_DOCTYPE, CATEGORIES)
 
-	This is the "table of vendors" a store shows (docs/20): a `Table` field whose
-	`options` is the `Store Vendor` child DocType, so opening a Customer lists the
-	vendors it uses with the store's account number and terms.
 
-	Created in code rather than shipped as a fixture because the app's fixture
-	directory carries no `custom_field.json` - the same reason `Customer.store_code`
-	is created by its importer (docs/18 section 1).
-	"""
+def ensure_utility_categories():
+	"""Insert any starter `Utility Provider Category` that is missing."""
+	return _ensure_categories(UTILITY_CATEGORY_DOCTYPE, UTILITY_CATEGORIES)
+
+
+def _ensure_customer_table_field(fieldname, label, table_doctype, insert_after, description):
+	"""Create a `Customer` child-table field; return its fieldname or None."""
 	try:
 		if not frappe.db.exists("DocType", CUSTOMER_DOCTYPE):
 			return None
-		if not frappe.db.exists("DocType", TABLE_DOCTYPE):
+		if not frappe.db.exists("DocType", table_doctype):
 			return None
-		if frappe.get_meta(CUSTOMER_DOCTYPE).has_field(CUSTOMER_FIELD):
-			return CUSTOMER_FIELD
+		if frappe.get_meta(CUSTOMER_DOCTYPE).has_field(fieldname):
+			return fieldname
 
 		doc = frappe.new_doc("Custom Field")
 		doc.dt = CUSTOMER_DOCTYPE
-		doc.fieldname = CUSTOMER_FIELD
-		doc.label = CUSTOMER_FIELD_LABEL
+		doc.fieldname = fieldname
+		doc.label = label
 		doc.fieldtype = "Table"
-		doc.options = TABLE_DOCTYPE
-		doc.insert_after = "customer_name"
-		doc.description = (
-			"The vendors this store buys from, with the account number and terms this "
-			"location holds with each."
-		)
+		doc.options = table_doctype
+		# Fall back to a field that is guaranteed to exist if the preferred anchor
+		# has not been created yet (the order the ensure functions run in).
+		if insert_after and not frappe.get_meta(CUSTOMER_DOCTYPE).has_field(insert_after):
+			insert_after = "customer_name"
+		doc.insert_after = insert_after or "customer_name"
+		doc.description = description
 		doc.insert(ignore_permissions=True)
 		frappe.db.commit()
 		frappe.clear_cache(doctype=CUSTOMER_DOCTYPE)
-		frappe.logger().info("vendors: custom field %s.%s created", CUSTOMER_DOCTYPE, CUSTOMER_FIELD)
-		return CUSTOMER_FIELD
+		frappe.logger().info("vendors: custom field %s.%s created", CUSTOMER_DOCTYPE, fieldname)
+		return fieldname
 	except Exception:
-		_log_error("Solrise vendors: ensure_customer_vendor_field")
+		_log_error("Solrise vendors: custom field %s.%s" % (CUSTOMER_DOCTYPE, fieldname))
 		return None
+
+
+def ensure_customer_vendor_field():
+	"""Create the `Customer.service_vendors` child-table field; return its name."""
+	return _ensure_customer_table_field(
+		CUSTOMER_FIELD,
+		CUSTOMER_FIELD_LABEL,
+		TABLE_DOCTYPE,
+		"customer_name",
+		"The vendors this store buys from, with the account number and terms this "
+		"location holds with each.",
+	)
+
+
+def ensure_customer_utility_field():
+	"""Create the `Customer.utility_providers` child-table field; return its name."""
+	return _ensure_customer_table_field(
+		CUSTOMER_UTILITY_FIELD,
+		CUSTOMER_UTILITY_FIELD_LABEL,
+		UTILITY_TABLE_DOCTYPE,
+		CUSTOMER_FIELD,
+		"The utility providers this store uses, with the account number and terms this "
+		"location holds with each.",
+	)
+
+
+def _ensure_invoice_field(doctype, insert_after):
+	"""Create the `invoices` HTML panel on `doctype`; return its fieldname or None."""
+	try:
+		if not frappe.db.exists("DocType", doctype):
+			return None
+		if not frappe.db.exists("DocType", INVOICE_DOCTYPE):
+			return None
+		if frappe.get_meta(doctype).has_field(INVOICE_FIELD):
+			return INVOICE_FIELD
+
+		doc = frappe.new_doc("Custom Field")
+		doc.dt = doctype
+		doc.fieldname = INVOICE_FIELD
+		doc.label = INVOICE_FIELD_LABEL
+		doc.fieldtype = "HTML"
+		if insert_after and frappe.get_meta(doctype).has_field(insert_after):
+			doc.insert_after = insert_after
+		doc.description = (
+			"Filled by the form script with this record's Vendor Invoices "
+			"(docs/20)."
+		)
+		doc.insert(ignore_permissions=True)
+		frappe.db.commit()
+		frappe.clear_cache(doctype=doctype)
+		frappe.logger().info("vendors: invoice field %s.%s created", doctype, INVOICE_FIELD)
+		return INVOICE_FIELD
+	except Exception:
+		_log_error("Solrise vendors: invoice field %s" % doctype)
+		return None
+
+
+def ensure_invoice_fields():
+	"""Create the `invoices` panel on Customer, Vendor and Utility Provider."""
+	out = {}
+	out[CUSTOMER_DOCTYPE] = _ensure_invoice_field(CUSTOMER_DOCTYPE, CUSTOMER_UTILITY_FIELD)
+	out[VENDOR_DOCTYPE] = _ensure_invoice_field(VENDOR_DOCTYPE, "notes")
+	out[UTILITY_DOCTYPE] = _ensure_invoice_field(UTILITY_DOCTYPE, "notes")
+	return out
 
 
 def _content():
@@ -196,6 +314,11 @@ def ensure_vendor_workspace():
 
 		doc.set("shortcuts", [])
 		for shortcut in SHORTCUTS:
+			# A shortcut to a DocType that does not exist yet would break the
+			# workspace; skip it until its migrate creates the DocType.
+			if shortcut.get("link_to") and shortcut.get("type") == "DocType" \
+					and not frappe.db.exists("DocType", shortcut["link_to"]):
+				continue
 			doc.append("shortcuts", dict(shortcut))
 
 		doc.set("links", [])
@@ -223,15 +346,34 @@ def ensure_vendor_workspace():
 
 def ensure_all():
 	"""Apply everything this module owns; return a summary dict. Never raises."""
-	summary = {"categories": [], "customer_field": None, "workspace": None}
+	summary = {
+		"categories": [],
+		"utility_categories": [],
+		"customer_field": None,
+		"customer_utility_field": None,
+		"invoice_fields": {},
+		"workspace": None,
+	}
 	try:
 		summary["categories"] = ensure_vendor_categories()
 	except Exception:
 		_log_error("Solrise vendors: ensure_all categories")
 	try:
+		summary["utility_categories"] = ensure_utility_categories()
+	except Exception:
+		_log_error("Solrise vendors: ensure_all utility categories")
+	try:
 		summary["customer_field"] = ensure_customer_vendor_field()
 	except Exception:
 		_log_error("Solrise vendors: ensure_all customer field")
+	try:
+		summary["customer_utility_field"] = ensure_customer_utility_field()
+	except Exception:
+		_log_error("Solrise vendors: ensure_all customer utility field")
+	try:
+		summary["invoice_fields"] = ensure_invoice_fields()
+	except Exception:
+		_log_error("Solrise vendors: ensure_all invoice fields")
 	try:
 		summary["workspace"] = ensure_vendor_workspace()
 	except Exception:

@@ -1,0 +1,148 @@
+{
+	"autoname": "naming_series:",
+	"creation": "2026-12-22 00:00:00.000000",
+	"doctype": "DocType",
+	"engine": "InnoDB",
+	"field_order": [
+		"naming_series",
+		"vendor_type",
+		"vendor",
+		"store",
+		"invoice_date",
+		"amount",
+		"receipt",
+		"notes"
+	],
+	"fields": [
+		{
+			"default": "VI-.YYYY.-",
+			"fieldname": "naming_series",
+			"fieldtype": "Select",
+			"hidden": 1,
+			"label": "Series",
+			"options": "VI-.YYYY.-",
+			"reqd": 1
+		},
+		{
+			"default": "Vendor",
+			"fieldname": "vendor_type",
+			"fieldtype": "Select",
+			"in_standard_filter": 1,
+			"label": "Vendor Type",
+			"options": "Vendor\nUtility Provider",
+			"reqd": 1
+		},
+		{
+			"fieldname": "vendor",
+			"fieldtype": "Dynamic Link",
+			"in_list_view": 1,
+			"label": "Vendor",
+			"options": "vendor_type",
+			"reqd": 1
+		},
+		{
+			"fieldname": "store",
+			"fieldtype": "Link",
+			"in_list_view": 1,
+			"in_standard_filter": 1,
+			"label": "Store",
+			"options": "Customer",
+			"reqd": 1
+		},
+		{
+			"default": "Today",
+			"fieldname": "invoice_date",
+			"fieldtype": "Date",
+			"in_list_view": 1,
+			"label": "Date",
+			"reqd": 1
+		},
+		{
+			"fieldname": "amount",
+			"fieldtype": "Currency",
+			"in_list_view": 1,
+			"label": "Amount"
+		},
+		{
+			"description": "The scanned receipt or invoice - an image or a PDF.",
+			"fieldname": "receipt",
+			"fieldtype": "Attach",
+			"label": "Receipt / Invoice"
+		},
+		{
+			"fieldname": "notes",
+			"fieldtype": "Small Text",
+			"label": "Notes"
+		}
+	],
+	"index_web_pages_for_search": 0,
+	"links": [],
+	"modified": "2026-12-22 00:00:00.000000",
+	"modified_by": "Administrator",
+	"module": "Solrise ERP",
+	"name": "Vendor Invoice",
+	"naming_rule": "By \"Naming Series\" field",
+	"owner": "Administrator",
+	"permissions": [
+		{
+			"role": "All",
+			"read": 1,
+			"write": 0,
+			"create": 0,
+			"delete": 0,
+			"report": 0,
+			"export": 0,
+			"import": 0,
+			"print": 0,
+			"email": 0,
+			"share": 0,
+			"submit": 0
+		},
+		{
+			"role": "Support Manager",
+			"read": 1,
+			"write": 0,
+			"create": 0,
+			"delete": 0,
+			"report": 1,
+			"export": 0,
+			"import": 0,
+			"print": 0,
+			"email": 0,
+			"share": 0,
+			"submit": 0
+		},
+		{
+			"role": "Solrise Admin",
+			"read": 1,
+			"write": 1,
+			"create": 1,
+			"delete": 1,
+			"report": 1,
+			"export": 1,
+			"import": 0,
+			"print": 0,
+			"email": 0,
+			"share": 0,
+			"submit": 0
+		},
+		{
+			"role": "System Manager",
+			"read": 1,
+			"write": 1,
+			"create": 1,
+			"delete": 1,
+			"report": 1,
+			"export": 1,
+			"import": 1,
+			"print": 0,
+			"email": 0,
+			"share": 0,
+			"submit": 0
+		}
+	],
+	"sort_field": "invoice_date",
+	"sort_order": "DESC",
+	"title_field": "vendor",
+	"track_changes": 0
+}
