@@ -45,6 +45,14 @@ SINGLES = [
 # Workspace labels/titles the upstream app resyncs on every `bench migrate`.
 UPSTREAM_PREFIXES = ("ERPNext", "Frappe")
 
+# DocType-level relabels. A `Customer` *is* a store in this deployment (docs/18), so
+# the Desk should say so - the upstream word sends people looking for another
+# record. Applied as a `Property Setter` because that is how Frappe wants an
+# upstream DocType customised, and it survives an app upgrade that rewrites it.
+DOCTYPE_LABELS = (
+	("Customer", "Stores"),
+)
+
 
 def _has_field(doctype, fieldname):
 	"""A missing DocType or field is a skip, never a crash."""
@@ -201,16 +209,114 @@ def ensure_workspace_branding():
 	return renamed
 
 
+def ensure_doctype_labels():
+	"""Relabel upstream DocTypes via `Property Setter`; return the changed names.
+
+	A DocType's label is what the Desk calls its records. `Customer` is the store in
+	this deployment, so it is renamed `Stores`. The technical DocType name is left
+	alone - every link and report still points at `Customer`.
+	"""
+	changed = []
+	try:
+		if not frappe.db.exists("DocType", "Property Setter"):
+			return changed
+		for doctype, label in DOCTYPE_LABELS:
+			if not frappe.db.exists("DocType", doctype):
+				continue
+			try:
+				rows = frappe.get_all(
+					"Property Setter",
+					filters={
+						"doc_type": doctype,
+						"doctype_or_field": "DocType",
+						"property": "label",
+					},
+					fields=["name", "field_name", "value"],
+				)
+				existing = next(
+					(r for r in rows if not (r.get("field_name") or "")), None
+				)
+				if existing and (existing.get("value") or "") == label:
+					continue
+				if existing:
+					doc = frappe.get_doc("Property Setter", existing.get("name"))
+				else:
+					doc = frappe.new_doc("Property Setter")
+					doc.doctype_or_field = "DocType"
+					doc.doc_type = doctype
+					doc.field_name = ""
+					doc.property = "label"
+					doc.property_type = "Data"
+				doc.value = label
+				if doc.get("__islocal"):
+					doc.insert(ignore_permissions=True)
+				else:
+					doc.save(ignore_permissions=True)
+				changed.append(doctype)
+				frappe.logger().info("branding: DocType %s relabelled -> %s", doctype, label)
+			except Exception:
+				_log_error("Solrise branding: relabel {0}".format(doctype))
+		if changed:
+			frappe.db.commit()
+			frappe.clear_cache()
+	except Exception:
+		_log_error("Solrise branding: ensure_doctype_labels")
+	return changed
+
+
+def ensure_link_labels():
+	"""Point workspace links that still say `Customer` at `Stores`.
+
+	A DocType label changes what a record is called; a workspace link stores its own
+	text, so the sidebar would keep saying `Customer` until this runs. Returns the
+	workspaces it touched.
+	"""
+	renamed = []
+	renames = dict(DOCTYPE_LABELS)
+	try:
+		if not frappe.db.exists("DocType", "Workspace"):
+			return renamed
+		for row in frappe.get_all("Workspace", fields=["name"], limit_page_length=0):
+			try:
+				doc = frappe.get_doc("Workspace", row.get("name"))
+				touched = False
+				for child in doc.get("links") or []:
+					label = renames.get(child.link_to)
+					if label and (child.label or "") != label:
+						child.label = label
+						touched = True
+				for child in doc.get("shortcuts") or []:
+					label = renames.get(child.link_to)
+					if label and (child.label or "") != label:
+						child.label = label
+						touched = True
+				if not touched:
+					continue
+				doc.save(ignore_permissions=True)
+				renamed.append(row.get("name"))
+			except Exception:
+				_log_error("Solrise branding: relabel links {0}".format(row.get("name")))
+		if renamed:
+			frappe.db.commit()
+			frappe.clear_cache()
+			frappe.logger().info("branding: workspace links relabelled %s", renamed)
+	except Exception:
+		_log_error("Solrise branding: ensure_link_labels")
+	return renamed
+
+
 def ensure_all():
 	"""Apply every branding step, in order, and return a summary dict.
 
 	Never raises: each step is isolated so one failure cannot stop the others.
 	"""
-	summary = {"singles": [], "company": None, "workspaces": []}
+	summary = {"singles": [], "company": None, "workspaces": [], "doctype_labels": [], "link_labels": []}
 	for key, step in (
 		("singles", ensure_branding),
 		("company", ensure_company_branding),
 		("workspaces", ensure_workspace_branding),
+		("doctype_labels", ensure_doctype_labels),
+		("link_labels", ensure_link_labels),
 	):
 		try:
 			summary[key] = step()
