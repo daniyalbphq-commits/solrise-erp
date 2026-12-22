@@ -1,10 +1,9 @@
 {
-	"autoname": "naming_series:",
+	"autoname": "",
 	"creation": "2026-12-22 00:00:00.000000",
 	"doctype": "DocType",
 	"engine": "InnoDB",
 	"field_order": [
-		"naming_series",
 		"vendor_type",
 		"vendor",
 		"store",
@@ -14,15 +13,6 @@
 		"notes"
 	],
 	"fields": [
-		{
-			"default": "VI-.YYYY.-",
-			"fieldname": "naming_series",
-			"fieldtype": "Select",
-			"hidden": 1,
-			"label": "Series",
-			"options": "VI-.YYYY.-",
-			"reqd": 1
-		},
 		{
 			"default": "Vendor",
 			"fieldname": "vendor_type",
@@ -77,11 +67,11 @@
 	],
 	"index_web_pages_for_search": 0,
 	"links": [],
-	"modified": "2026-12-22 00:00:00.000000",
+	"modified": "2026-12-22 12:15:00.000000",
 	"modified_by": "Administrator",
 	"module": "Solrise ERP",
 	"name": "Vendor Invoice",
-	"naming_rule": "By \"Naming Series\" field",
+	"naming_rule": "By script",
 	"owner": "Administrator",
 	"permissions": [
 		{

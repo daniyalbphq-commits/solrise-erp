@@ -1,9 +1,13 @@
 # Copyright (c) 2026, Solrise and contributors
 # For license information, please see license.txt
 
+import time
+
 import frappe
 from frappe import _
 from frappe.model.document import Document
+
+from .naming import build_name, invoice_base
 
 #: Where a store keeps its linked parties, by the invoice's vendor type:
 #: the child DocType, the field on that child that holds the party, and the
@@ -20,6 +24,20 @@ STORE_LINKS = {
 
 
 class VendorInvoice(Document):
+	def autoname(self):
+		"""`store-55-tour-ice-2026-12-22-<epoch ms>` (docs/20 section 8).
+
+		The millisecond timestamp makes two invoices for the same store, vendor
+		and date distinct; bump it if that exact millisecond is already in use.
+		"""
+		base = invoice_base(self.store, self.vendor, self.invoice_date)
+		stamp = int(time.time() * 1000)
+		name = build_name(base, stamp)
+		while frappe.db.exists("Vendor Invoice", name):
+			stamp += 1
+			name = build_name(base, stamp)
+		self.name = name
+
 	def validate(self):
 		self.validate_vendor_belongs_to_store()
 
