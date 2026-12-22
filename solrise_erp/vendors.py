@@ -53,6 +53,36 @@ INVOICE_DOCTYPE = "Vendor Invoice"
 INVOICE_FIELD = "invoices"
 INVOICE_FIELD_LABEL = "Invoices"
 
+#: The form tabs each record gets, as
+#: (tab_field, tab_label, anchor, section_field, moved_field).
+#: `moved_field` is an existing Custom Field whose `insert_after` is re-pointed at
+#: the section so it lands **inside** the tab instead of near the top of the form.
+FORM_TABS = {
+	CUSTOMER_DOCTYPE: (
+		("solrise_vendors_tab", "Vendors", "portal_users", "solrise_vendors_section", CUSTOMER_FIELD),
+		(
+			"solrise_utilities_tab",
+			"Utilities",
+			CUSTOMER_FIELD,
+			"solrise_utilities_section",
+			CUSTOMER_UTILITY_FIELD,
+		),
+		(
+			"solrise_invoices_tab",
+			"Invoices",
+			CUSTOMER_UTILITY_FIELD,
+			"solrise_invoices_section",
+			INVOICE_FIELD,
+		),
+	),
+	VENDOR_DOCTYPE: (
+		("solrise_invoices_tab", "Invoices", "notes", "solrise_invoices_section", INVOICE_FIELD),
+	),
+	UTILITY_DOCTYPE: (
+		("solrise_invoices_tab", "Invoices", "notes", "solrise_invoices_section", INVOICE_FIELD),
+	),
+}
+
 WORKSPACE = "Solrise Vendors"
 
 #: A starting taxonomy, not a fixed one. The operator adds, renames or disables
@@ -269,6 +299,98 @@ def ensure_invoice_fields():
 	return out
 
 
+def _custom_field_name(doctype, fieldname):
+	return "%s-%s" % (doctype, fieldname)
+
+
+def _ensure_break_field(doctype, fieldname, label, fieldtype, insert_after):
+	"""Create or reposition a Tab/Section Break Custom Field; return True if changed."""
+	try:
+		name = _custom_field_name(doctype, fieldname)
+		if frappe.db.exists("Custom Field", name):
+			doc = frappe.get_doc("Custom Field", name)
+			changed = False
+			if insert_after and (doc.insert_after or "") != insert_after:
+				doc.insert_after = insert_after
+				changed = True
+			if (doc.label or "") != (label or ""):
+				doc.label = label or ""
+				changed = True
+			if changed:
+				doc.save(ignore_permissions=True)
+			return changed
+
+		doc = frappe.new_doc("Custom Field")
+		doc.dt = doctype
+		doc.fieldname = fieldname
+		doc.label = label or ""
+		doc.fieldtype = fieldtype
+		if insert_after:
+			doc.insert_after = insert_after
+		doc.insert(ignore_permissions=True)
+		return True
+	except Exception:
+		_log_error("Solrise vendors: break field %s.%s" % (doctype, fieldname))
+		return False
+
+
+def _reposition_custom_field(doctype, fieldname, insert_after):
+	"""Point an existing Custom Field at a new anchor; return True if changed."""
+	try:
+		name = _custom_field_name(doctype, fieldname)
+		if not frappe.db.exists("Custom Field", name):
+			return False
+		doc = frappe.get_doc("Custom Field", name)
+		if (doc.insert_after or "") == insert_after:
+			return False
+		doc.insert_after = insert_after
+		doc.save(ignore_permissions=True)
+		return True
+	except Exception:
+		_log_error("Solrise vendors: reposition %s.%s" % (doctype, fieldname))
+		return False
+
+
+def _form_end_anchor(doctype, preferred):
+	"""`preferred` if it exists on the DocType, else the last standard field."""
+	meta = frappe.get_meta(doctype)
+	if meta.has_field(preferred):
+		return preferred
+	standard = [f.fieldname for f in meta.fields if not getattr(f, "is_custom_field", False)]
+	return standard[-1] if standard else preferred
+
+
+def ensure_form_tabs():
+	"""Put each vendoring field on its own form tab (docs/20).
+
+	`service_vendors`, `utility_providers` and `invoices` were plain fields near the
+	top of the form, all clubbed together. On Customer each becomes its own tab
+	(Vendors / Utilities / Invoices); on Vendor and Utility Provider the invoices
+	panel gets an Invoices tab. Ordering is driven by `insert_after`, which Frappe
+	resolves on the next meta load.
+	"""
+	changed = []
+	try:
+		for doctype, tabs in FORM_TABS.items():
+			if not frappe.db.exists("DocType", doctype):
+				continue
+			for index, (tab_field, tab_label, anchor, section_field, moved_field) in enumerate(tabs):
+				start = _form_end_anchor(doctype, anchor) if index == 0 else anchor
+				if _ensure_break_field(doctype, tab_field, tab_label, "Tab Break", start):
+					changed.append("%s.%s" % (doctype, tab_field))
+				if _ensure_break_field(doctype, section_field, "", "Section Break", tab_field):
+					changed.append("%s.%s" % (doctype, section_field))
+				if _reposition_custom_field(doctype, moved_field, section_field):
+					changed.append("%s.%s" % (doctype, moved_field))
+			frappe.clear_cache(doctype=doctype)
+		if changed:
+			frappe.db.commit()
+			frappe.logger().info("vendors: form tabs %s", changed)
+	except Exception:
+		_log_error("Solrise vendors: ensure_form_tabs")
+	return changed
+
+
 def _content():
 	"""The workspace layout, in the block format the Desk renders."""
 	blocks = []
@@ -352,6 +474,7 @@ def ensure_all():
 		"customer_field": None,
 		"customer_utility_field": None,
 		"invoice_fields": {},
+		"form_tabs": [],
 		"workspace": None,
 	}
 	try:
@@ -374,6 +497,10 @@ def ensure_all():
 		summary["invoice_fields"] = ensure_invoice_fields()
 	except Exception:
 		_log_error("Solrise vendors: ensure_all invoice fields")
+	try:
+		summary["form_tabs"] = ensure_form_tabs()
+	except Exception:
+		_log_error("Solrise vendors: ensure_all form tabs")
 	try:
 		summary["workspace"] = ensure_vendor_workspace()
 	except Exception:
