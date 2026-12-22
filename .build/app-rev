@@ -16,7 +16,13 @@
 # some other process rewrites underneath it.
 #
 #   branch                                     commit
-solrise_erp-app                                814fe30bba6afd3a63dac0f1d673276be8ae7aca
+solrise_erp-app                                b9e965b3d0c93d819ae053595693c95278cc01da
+
+# 2026-12-22  Vendor Invoice validation. The chosen vendor / utility provider
+#             must be linked to the chosen store (its `service_vendors` /
+#             `utility_providers` child table), or the record is refused rather
+#             than saved where neither side would show it. docs/20 section 8.
+#
 
 # 2026-12-22  Keep the Solrise Vendors workspace's store link labelled `Stores`.
 #             The workspace is rebuilt after `branding.ensure_link_labels()`, so
