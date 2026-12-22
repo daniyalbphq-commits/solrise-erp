@@ -16,7 +16,13 @@
 # some other process rewrites underneath it.
 #
 #   branch                                     commit
-solrise_erp-app                                20b28072f284b7757594bd69806a59bcffd5824e
+solrise_erp-app                                814fe30bba6afd3a63dac0f1d673276be8ae7aca
+
+# 2026-12-22  Keep the Solrise Vendors workspace's store link labelled `Stores`.
+#             The workspace is rebuilt after `branding.ensure_link_labels()`, so
+#             its shortcut/link put the old `Customers`/`Customer` text back;
+#             they are now `Stores` in the shortcut/link definitions themselves.
+#
 
 # 2026-12-22  `Customer` -> `Stores` via a `Translation`, not a Property Setter.
 #             Frappe has no `label` field on a DocType (`Meta.label` does not
