@@ -330,6 +330,15 @@ def check_vendors():
             "the HTML panel that shows this record's vendor invoices",
         )
 
+    for doctype, field in (
+        ("Customer", "solrise_vendors_tab"),
+        ("Customer", "solrise_utilities_tab"),
+        ("Customer", "solrise_invoices_tab"),
+        ("Vendor", "solrise_invoices_tab"),
+        ("Utility Provider", "solrise_invoices_tab"),
+    ):
+        check(f"{doctype}.{field} tab", field_exists(doctype, field))
+
     invoices = count("Vendor Invoice") if frappe.db.exists("DocType", "Vendor Invoice") else 0
     if invoices:
         ok("vendor invoices", f"{invoices} invoice(s)")

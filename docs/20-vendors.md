@@ -161,3 +161,8 @@ Vendor Invoice
   `invoices` HTML panel (a Custom Field created by `ensure_invoice_fields()`).
   `public/js/invoices.js`, loaded through the `doctype_js` hook, fills it with that
   record's invoices and a **New Invoice** button pre-filled with the record.
+* Those fields sit on their own form tabs, created by `ensure_form_tabs()`:
+  Customer has **Vendors**, **Utilities** and **Invoices** tabs; Vendor and
+  Utility Provider each have an **Invoices** tab. The tabs are Tab Break /
+  Section Break Custom Fields, and each existing field is re-pointed into its tab
+  (`insert_after`).

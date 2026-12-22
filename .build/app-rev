@@ -16,7 +16,15 @@
 # some other process rewrites underneath it.
 #
 #   branch                                     commit
-solrise_erp-app                                b9e965b3d0c93d819ae053595693c95278cc01da
+solrise_erp-app                                2b76cfc3c0c5389c0e712a58bd201c73f132b6eb
+
+# 2026-12-22  Form tabs for vendors / utilities / invoices. Customer gets
+#             `Vendors`, `Utilities` and `Invoices` tabs; Vendor and Utility
+#             Provider each get an `Invoices` tab. `vendors.ensure_form_tabs()`
+#             creates the Tab Break / Section Break Custom Fields and re-points
+#             each existing field into its tab via `insert_after`. docs/20
+#             section 8.
+#
 
 # 2026-12-22  Vendor Invoice validation. The chosen vendor / utility provider
 #             must be linked to the chosen store (its `service_vendors` /
