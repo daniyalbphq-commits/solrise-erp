@@ -107,7 +107,7 @@ SHORTCUTS = (
 	},
 	{
 		"type": "DocType",
-		"label": "Customers",
+		"label": "Stores",
 		"link_to": CUSTOMER_DOCTYPE,
 		"doc_view": "List",
 		"color": "Orange",
@@ -129,7 +129,7 @@ LINKS = (
 	{"type": "Card Break", "label": "Invoices"},
 	{"type": "Link", "label": "Vendor Invoice", "link_to": INVOICE_DOCTYPE, "link_type": "DocType"},
 	{"type": "Card Break", "label": "Stores"},
-	{"type": "Link", "label": "Customer", "link_to": CUSTOMER_DOCTYPE, "link_type": "DocType"},
+	{"type": "Link", "label": "Stores", "link_to": CUSTOMER_DOCTYPE, "link_type": "DocType"},
 )
 
 
