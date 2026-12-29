@@ -44,9 +44,15 @@ Two stages are automated, one is not:
 |---|---|---|
 | Terraform provisioning (EC2, RDS, S3, IAM) | Working, manual | `cd infra/terraform && terraform apply` |
 | Image build + push to Docker Hub | **Automated** | push to `main` touching `apps.json`, `apps.example.json`, `infra/image/**`, `scripts/build-image.sh`, `scripts/push-image.sh`, `scripts/apps-fingerprint.py`, or the workflow; or `gh workflow run build-image.yml`. **Publishing the app does NOT trigger a build** - `solrise_erp-app` is an orphan branch holding only the Frappe app, so it has no `.github/` and no `scripts/build-image.sh` (section 7) |
-| Deploy on the host (pull, rollout, site + apps + branding, media, verification) | Manual | `cd infra/ansible && ansible-playbook site.yml` (the passphrase is read from `~/.vault_pass`; `--ask-vault-pass` overrides) |
+| Rollout to the host (pull, aws-up, migrate, role cleanup, verification) | **Automated after a green build** | `deploy.yml` (`workflow_run` on `build-image` success, `main` only) over SSM; or `gh workflow run deploy.yml`. Manual fallback: `cd infra/ansible && ansible-playbook site.yml` |
 
-There is deliberately no CD workflow yet (see [Open items](#6-open-items)).
+The deploy job assumes `solrise-github-deploy` through GitHub OIDC (Terraform:
+`infra/terraform/github_deploy.tf`), which can only send an SSM RunCommand to
+the app instance, and runs the same sequence the manual rollout uses:
+update `/opt/solrise-erp`, `podman pull`, `make aws-up`, `create-site.sh`,
+`make roles` (`CLEAN_ROLES=1 DELETE_ROLES=1` unless `CD_CLEAN_ROLES=0`),
+`verify_app_layer.py` and `verify_portal.py`. The private-image pull uses the
+persistent Docker Hub login at `~/.config/containers/auth.json`.
 
 ## 2. The live stack
 
@@ -592,10 +598,13 @@ opens with 18 vendors and `Solrise 53` with 3.
    *variable*: stored in plaintext and not masked in run logs. Move it to Secrets
    (the workflow warns about this on every run). The vault half of this item is
    closed - the passphrase lives only in `/home/pc/.vault_pass`.
-4. **No CD.** Deploy is manual by design - `build-image` has no AWS credentials and
-   should not, but a separate `deploy.yml` could SSH in and run the playbook. That
-   needs an SSH private key (or SSM) **and the vault passphrase** as GitHub
-   secrets. Deliberately not built yet; say the word if you want it.
+4. ~~**No CD.**~~ **Resolved 2026-12-30.** `deploy.yml` runs when `build-image`
+   succeeds on `main` (and by `workflow_dispatch`), assuming the OIDC role
+   `solrise-github-deploy` and driving the rollout over SSM: update checkout,
+   pull image, `make aws-up`, `create-site.sh`, role cleanup, then
+   `verify_app_layer.py` / `verify_portal.py`. No AWS keys, SSH key or vault
+   passphrase live in GitHub. `CD_CLEAN_ROLES=0` keeps UI-added roles from being
+   retired; `workflow_dispatch` also exposes a `clean_roles` toggle.
 5. **`awscli` is not packaged for Ubuntu 24.04** (the host role warns instead of
    failing). Install the AWS CLI v2 bundle before enabling `backup_s3_enabled`.
 6. **Host housekeeping.** ~95 dangling anonymous podman volumes and one 3.29 GB

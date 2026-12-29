@@ -225,6 +225,12 @@ variable "github_oidc_branch" {
   default     = "refs/heads/main"
 }
 
+variable "enable_github_deploy" {
+  description = "Create the GitHub Actions deploy role (SSM SendCommand to the app host). Needs github_repository."
+  type        = bool
+  default     = false
+}
+
 variable "create_github_oidc_provider" {
   description = "Create the account-level GitHub OIDC provider. Set false if the account already has one."
   type        = bool

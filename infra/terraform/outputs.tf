@@ -68,6 +68,11 @@ output "github_actions_role_arn" {
   value       = local.enable_github_oidc ? aws_iam_role.github_actions[0].arn : ""
 }
 
+output "github_deploy_role_arn" {
+  description = "Role for the deploy workflow to assume via OIDC (SSM rollout). Optional GitHub variable AWS_DEPLOY_ROLE_ARN."
+  value       = local.enable_github_deploy ? aws_iam_role.github_deploy[0].arn : ""
+}
+
 output "github_oidc_provider_arn" {
   description = "ARN of the GitHub OIDC provider (created or reused)."
   value       = local.github_oidc_provider_arn

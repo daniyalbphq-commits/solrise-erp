@@ -58,6 +58,8 @@ enable_media_bucket = true
 # The repo allowed to push images, as owner/name. Empty = no CI role created.
 github_repository   = "CHANGE-ME/solrise-app"
 github_oidc_branch  = "refs/heads/main"
+# GitHub Actions deploy workflow (SSM rollout). Needs github_repository.
+enable_github_deploy = true
 # Set false if the AWS account already has a GitHub OIDC provider.
 create_github_oidc_provider = true
 # github_oidc_provider_arn  = "arn:aws:iam::123456789012:oidc-provider/token.actions.githubusercontent.com"

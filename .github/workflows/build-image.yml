@@ -204,6 +204,8 @@ jobs:
             echo "${CUSTOM_IMAGE}:${CUSTOM_TAG}"
             echo '```'
             echo ""
-            echo "Deploy with: \`ansible-playbook infra/ansible/site.yml --ask-vault-pass\`"
+            echo "The deploy workflow (deploy.yml) rolls this image out over SSM when the build succeeds on main."
+            echo ""
+            echo "Manual fallback: \`ansible-playbook infra/ansible/site.yml --ask-vault-pass\`"
             echo "(the host pulls \`CUSTOM_IMAGE\`/\`CUSTOM_TAG\` from the .env Ansible renders)"
           } >> "$GITHUB_STEP_SUMMARY"

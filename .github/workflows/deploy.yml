@@ -1,0 +1,90 @@
+# =============================================================================
+# Roll the freshly built image out to production over AWS Systems Manager.
+#
+# Runs automatically when `build-image` succeeds on `main`, or by hand:
+#   gh workflow run deploy.yml
+#   gh workflow run deploy.yml -f clean_roles=false
+#
+# No AWS keys, SSH key or vault password are stored in GitHub: the job assumes
+# `solrise-github-deploy` through the repository's OIDC identity (Terraform:
+# infra/terraform/github_deploy.tf), which can only send an SSM RunCommand to
+# the one application instance. The rollout itself is the same sequence as the
+# manual one:
+#   update /opt/solrise-erp -> pull the image -> make aws-up ->
+#   create-site.sh (migrate + roles_rbac) -> optional role cleanup ->
+#   verify_app_layer -> verify_portal
+#
+# The host pulls the private image with the Docker Hub login stored at
+# ~/.config/containers/auth.json (persisted by the Ansible role). If that token
+# expires the pull fails with a clear message; re-run the Ansible deploy or
+# `podman login` once to refresh it.
+#
+# Repository configuration:
+#   Variable  AWS_DEPLOY_ROLE_ARN   optional; defaults to the Terraform role
+#   Variable  AWS_INSTANCE_ID       optional; defaults to the production host
+#   Variable  CD_CLEAN_ROLES        default 1; set 0 to keep UI-added roles
+# =============================================================================
+
+name: deploy
+
+on:
+  workflow_run:
+    workflows: ["build-image"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      clean_roles:
+        description: Retire roles outside the Solrise catalogue after migrate
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: us-east-1
+  AWS_DEPLOY_ROLE_ARN: ${{ vars.AWS_DEPLOY_ROLE_ARN || 'arn:aws:iam::358254890883:role/solrise-github-deploy' }}
+  AWS_INSTANCE_ID: ${{ vars.AWS_INSTANCE_ID || 'i-01c42248edf12fd9e' }}
+
+jobs:
+  deploy:
+    name: Roll out to production
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Assume the deploy role (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ env.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+          role-session-name: solrise-deploy-${{ github.run_id }}
+
+      - name: Install boto3
+        run: python3 -m pip install --quiet boto3
+
+      - name: Roll out over SSM
+        env:
+          DISPATCH_CLEAN: ${{ github.event_name == 'workflow_dispatch' && (inputs.clean_roles && '1' || '0') || '' }}
+          DEFAULT_CLEAN: ${{ vars.CD_CLEAN_ROLES || '1' }}
+        run: |
+          set -euo pipefail
+          CLEAN="${DISPATCH_CLEAN:-$DEFAULT_CLEAN}"
+          case "${CLEAN}" in
+            true|True|1) CLEAN=1 ;;
+            *) CLEAN=0 ;;
+          esac
+          COMMAND="set -euo pipefail; cd /opt/solrise-erp; git fetch origin main; git reset --hard origin/main; git --no-pager log --oneline -1; set -a; . ./.env; set +a; export REGISTRY_AUTH_FILE=/home/ubuntu/.config/containers/auth.json; podman pull \"\${CUSTOM_IMAGE}:\${CUSTOM_TAG}\" || { echo 'podman pull failed: refresh the Docker Hub login on the host (ansible-playbook or podman login)'; exit 1; }; SITE_ENV=aws make aws-up; SITE_ENV=aws ./scripts/create-site.sh; CLEAN_ROLES=${CLEAN} DELETE_ROLES=${CLEAN} SITE_ENV=aws make roles; SITE_ENV=aws ./scripts/run-python.sh scripts/verify_app_layer.py; SITE_ENV=aws ./scripts/run-python.sh scripts/verify_portal.py"
+          python3 scripts/host-run.py --as-ubuntu --timeout 2400 --tail 300 --instance "${AWS_INSTANCE_ID}" "$COMMAND"

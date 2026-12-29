@@ -134,8 +134,9 @@ aws sts get-caller-identity                 # must succeed before you continue
 | `ssh_cidr_blocks` | `["203.0.113.4/32"]` | lock SSH to your egress IP |
 | `enable_media_bucket` | `true` | S3 bucket for uploaded files (see `docs/15-s3-media-storage.md`) |
 | `enable_ecr` | `false` | not needed: CI pushes to Docker Hub |
-| `github_repository` | `acme/solrise-erp` | only needed for the optional OIDC/ECR path |
-| `github_oidc_branch` | `refs/heads/main` | only this ref may push (optional path) |
+| `github_repository` | `acme/solrise-erp` | repository allowed to assume the OIDC roles |
+| `github_oidc_branch` | `refs/heads/main` | only this ref may assume the roles |
+| `enable_github_deploy` | `true` | create `solrise-github-deploy` for the SSM rollout workflow |
 | `create_github_oidc_provider` | `true` | set `false` if the account already has one |
 | `route53_zone_id` | `Z0123...` | optional; omit to manage DNS yourself |
 | `db_engine_version` / `db_parameter_group_family` | `11.4` / `mariadb11.4` | verify both are offered in your region |

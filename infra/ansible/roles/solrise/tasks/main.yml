@@ -175,6 +175,9 @@
   environment:
     HOME: "{{ deploy_home }}"
     XDG_RUNTIME_DIR: "/run/user/{{ deploy_uid }}"
+    # Persistent (not /run tmpfs), so the GitHub Actions deploy workflow can
+    # pull the private image after a reboot without the vault token.
+    REGISTRY_AUTH_FILE: "{{ deploy_home }}/.config/containers/auth.json"
   register: dockerhub_login
   changed_when: false
   failed_when: false
@@ -200,6 +203,7 @@
   environment:
     HOME: "{{ deploy_home }}"
     XDG_RUNTIME_DIR: "/run/user/{{ deploy_uid }}"
+    REGISTRY_AUTH_FILE: "{{ deploy_home }}/.config/containers/auth.json"
   when: pull_image | bool
   changed_when: true
 

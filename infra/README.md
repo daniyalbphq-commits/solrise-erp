@@ -60,6 +60,7 @@ flowchart LR
 | Route 53 A record | Terraform | `terraform/dns.tf` |
 | Terraform → Ansible handoff | Terraform | `terraform/outputs.tf` → `ansible/inventory/hosts.ini`, `ansible/group_vars/all/terraform.yml` |
 | **Image build + push to Docker Hub** | **GitHub Actions** | `.github/workflows/build-image.yml`, `scripts/build-image.sh`, `scripts/push-image.sh` |
+| **Production rollout (SSM)** | **GitHub Actions** | `.github/workflows/deploy.yml` (runs after `build-image` succeeds); OIDC role in `terraform/github_deploy.tf` |
 | The Solrise application layer (white labeling, RBAC, assistant, chat, reports) | GitHub Actions + Ansible | `apps.json` (`${SOLRISE_APP_URL}`), `ansible/roles/solrise` (`install_apps`), `scripts/verify_app_layer.py` |
 | cloud_storage app in the image + its patch | GitHub Actions | `apps.json`, `infra/image/` |
 | OS hardening, rootless Podman, podman socket | Ansible | `ansible/roles/host` |
@@ -111,7 +112,8 @@ terraform apply
 Record the outputs you need next:
 
 ```bash
-terraform output github_actions_role_arn   # -> GitHub variable AWS_ROLE_ARN
+terraform output github_actions_role_arn   # -> GitHub variable AWS_ROLE_ARN (optional ECR path)
+terraform output github_deploy_role_arn    # -> GitHub variable AWS_DEPLOY_ROLE_ARN (deploy workflow)
 terraform output ecr_repository_url        # -> GitHub variable ECR_REPOSITORY_URL
 terraform output app_public_ip
 terraform output rds_endpoint
