@@ -12,6 +12,11 @@ logs/
 backups/
 compose/compose.rendered.yaml
 
+# Source workbooks and personal payroll data stay local (public repo)
+docs/*.xlsx
+*:Zone.Identifier
+fixtures/solrise_erp/payroll_people.csv
+
 # Python
 __pycache__/
 *.py[cod]
