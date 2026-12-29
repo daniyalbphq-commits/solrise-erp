@@ -32,6 +32,13 @@ on:
     workflows: ["build-image"]
     types: [completed]
     branches: [main]
+  # A change to the deploy machinery itself is rolled out immediately (no image
+  # rebuild is needed to update the rollout script).
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/deploy.yml"
+      - "scripts/host-run.py"
   workflow_dispatch:
     inputs:
       clean_roles:

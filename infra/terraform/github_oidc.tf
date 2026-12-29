@@ -49,7 +49,7 @@ data "aws_iam_policy_document" "github_assume" {
     condition {
       test     = "StringLike"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${var.github_repository}:${var.github_oidc_branch}"]
+      values   = ["repo:${var.github_repository}:ref:${var.github_oidc_branch}"]
     }
   }
 }
