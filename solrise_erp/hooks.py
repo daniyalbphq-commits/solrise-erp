@@ -86,6 +86,16 @@ boot_session = "solrise_erp.boot.boot_session"
 # `"start"` would resolve to the route `t` (frappe/website/utils.py).
 role_home_page = {"Customer": ["start"]}
 
+# --- row-level permissions -------------------------------------------------------
+# The HR desk's portal reports are HR Manager's to work; the hook narrows Issue
+# lists/docs to the HR department (docs/11-rbac.md, docs/17).
+permission_query_conditions = {
+    "Issue": "solrise_erp.permissions.issue_query_conditions",
+}
+has_permission = {
+    "Issue": "solrise_erp.permissions.issue_has_permission",
+}
+
 
 # --- assistant -------------------------------------------------------------------
 # Two-key gate: a tool must exist in solrise_erp.assistant.tools.TOOL_REGISTRY *and*

@@ -116,7 +116,7 @@ DEPARTMENTS = (
 		"icon": "\U0001F465",  # U+1F465 busts in silhouette
 		"categories": HR_CATEGORIES,
 		"default_category": "hr-other",
-		"assignees": ("daniyal@solrise.com",),
+		"assignees": ("hr@solrisestores.com",),
 	},
 	{
 		"key": "it",
