@@ -16,7 +16,7 @@
 # some other process rewrites underneath it.
 #
 #   branch                                     commit
-solrise_erp-app                                c4edc319d804feae98012d70a82f09ac9801c93c
+solrise_erp-app                                0707213bdf243db0965a7a87e8211ef0075828c4
 
 # 2026-12-30  Accounting-mailbox invoice intake (docs/22). Twice-daily IMAP
 #             pull (`pull_invoice_mail`) stores each attachment once by SHA-256
@@ -41,6 +41,9 @@ solrise_erp-app                                c4edc319d804feae98012d70a82f09ac9
 #             reuse existing bytes through a copied File record, because
 #             cloud_storage dedupes by content hash and by file-name versions
 #             (it deleted the newly inserted File and merged same-named PDFs).
+#             The reused-File copy carries the intake `file_association` so
+#             cloud_storage's after_insert does not merge it back into the
+#             original.
 #
 
 # 2026-12-30  HR desk routing and HR Manager issue scope. The portal's HR desk
