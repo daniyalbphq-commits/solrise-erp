@@ -32,10 +32,12 @@ data "aws_iam_policy_document" "github_deploy_assume" {
       values   = ["sts.amazonaws.com"]
     }
 
+    # Temporarily repository-wide while the deploy workflow prints the actual
+    # OIDC `sub` claim; narrow back to the main ref once confirmed.
     condition {
       test     = "StringLike"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${var.github_repository}:ref:${var.github_oidc_branch}"]
+      values   = ["repo:${var.github_repository}:*"]
     }
   }
 }
