@@ -28,6 +28,7 @@ import sys
 import time
 
 import boto3
+from botocore.exceptions import ClientError
 
 INSTANCE_ID = "i-01c42248edf12fd9e"
 REGION = "us-east-1"
@@ -100,9 +101,18 @@ def main() -> int:
     deadline = time.time() + args.timeout
     invocation = {}
     while time.time() < deadline:
-        invocation = ssm.get_command_invocation(
-            CommandId=command_id, InstanceId=args.instance
-        )
+        # SendCommand returns before the instance has registered the invocation;
+        # GetCommandInvocation raises InvocationDoesNotExist for that short
+        # window. Keep polling until the command shows up or the deadline passes.
+        try:
+            invocation = ssm.get_command_invocation(
+                CommandId=command_id, InstanceId=args.instance
+            )
+        except ClientError as exc:
+            if exc.response.get("Error", {}).get("Code") == "InvocationDoesNotExist":
+                time.sleep(2)
+                continue
+            raise
         if invocation["Status"] in TERMINAL:
             break
         time.sleep(2)
