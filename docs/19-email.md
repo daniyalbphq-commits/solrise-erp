@@ -160,8 +160,8 @@ make support          # SUPPORT_* in the environment
 answers the mail and points the Assignment Rule at that same person, while the
 accounts that only need access keep `Solrise Admin` (or `Solrise Super Admin` /
 `System Manager`). Defaults: mail and routing to
-`umair.nawaz@solrisestores.com`; `daniyalbphq@gmail.com` and `daniyal@solrise.com`
-keep access and lose the `Support Manager` role. Idempotent, and it only ever
+`umair.nawaz@solrisestores.com`; `daniyalbphq@gmail.com`
+keeps access and loses the `Support Manager` role. Idempotent, and it only ever
 touches the users named in `SUPPORT_ROUTING_USERS` / `SUPPORT_ACCESS_ONLY_USERS`.
 
 **A customer portal report is routed by *desk*, not by this role.** The portal
@@ -170,7 +170,7 @@ role-based artefacts above are told to skip it - docs/17 section 15. The rule an
 the notification stay in force for a report raised in the Desk.
 
 > **A Role Profile re-applies its roles on every User save**, so a role removed
-> from the user alone comes straight back. `daniyal@solrise.com` is on the
+> from the user alone comes straight back. `hr@solrisestores.com` is on the
 > site-local `HR` profile, which listed `Support Manager`; the script removes it
 > from the profile too, then re-saves the user. That is the trap here - the first
 > run reported the role removed while the user still held it.

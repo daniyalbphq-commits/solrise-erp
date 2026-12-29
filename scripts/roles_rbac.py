@@ -161,9 +161,12 @@ GRANTS = {
         ("Contact", 0, {"read": 1}),
         ("Address", 0, {"read": 1}),
     ],
-    # No custom grants: stock HRMS permissions only, so a second module comes by
-    # assigning a second role to the user.
-    "HR Manager": [],
+    # HR operations: stock HRMS permissions plus the HR desk's customer portal
+    # reports. The permissions.py row rule narrows Issue to solrise_department
+    # = 'HR' (docs/17); other modules come by assigning a second role.
+    "HR Manager": [
+        ("Issue", 0, {"read": 1, "write": 1, "create": 1, "email": 1, "report": 1}),
+    ],
     # Break-glass: System Manager comes from the Role Profile.
     "Solrise Super Admin": [],
 }

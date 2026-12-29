@@ -16,7 +16,16 @@
 # some other process rewrites underneath it.
 #
 #   branch                                     commit
-solrise_erp-app                                b00e37e58e984eac61fe1a7e80d3ad9dcbb174ff
+solrise_erp-app                                f77ac7bfa2889268a03a4f23e73af8ac535d0f33
+
+# 2026-12-30  HR desk routing and HR Manager issue scope. The portal's HR desk
+#             now assigns and emails `hr@solrisestores.com` (docs/17), and
+#             `solrise_erp.permissions` re-adds the `Issue` row hook so HR
+#             Manager only sees HR-department tickets (plus own/assigned);
+#             Support Manager / Solrise Admin / Super Admin stay unrestricted.
+#             `roles_rbac.py` grants HR Manager Issue read/write/create/email/
+#             report; docs/11, docs/17, docs/19 updated.
+#
 
 # 2026-12-30  Drop the default `All` read row from the vendor-layer DocTypes
 #             (Vendor, Vendor Category, Utility Provider, Utility Provider

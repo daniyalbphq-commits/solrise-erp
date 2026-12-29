@@ -680,7 +680,7 @@ to, so it is never routed or mailed to another desk's people.
 | Desk | Who it goes to | Where it is defined |
 |---|---|---|
 | Maintenance | `umair.nawaz@solrisestores.com` | `catalog.DEPARTMENTS` |
-| HR | `daniyal@solrise.com` (HR) | `catalog.DEPARTMENTS` |
+| HR | `hr@solrisestores.com` (HR) | `catalog.DEPARTMENTS` |
 | IT / Support | `umair.nawaz@solrisestores.com` | `catalog.DEPARTMENTS` |
 
 Adding a button is a line in `catalog` (`CATEGORIES`, `HR_CATEGORIES`,

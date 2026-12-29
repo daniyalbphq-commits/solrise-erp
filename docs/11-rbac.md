@@ -113,7 +113,9 @@ created/refreshed by `roles_rbac.py` on every run.
 ### 2.3 `HR Manager` (stock HRMS)
 
 - HR operations only: employee lifecycle, leave, attendance, payroll documents
-  (the stock HRMS matrix).
+  (the stock HRMS matrix), plus the **HR desk** portal reports - `Issue`
+  read/write/create/email/report, narrowed by `solrise_erp.permissions` to
+  `solrise_department = 'HR'` (plus their own/assigned rows).
 - **No cross-module grants.** If HR also needs stores or issues, assign the
   second role to that user.
 - Leave approval workflow: `Solrise Leave Approval` (`HR Manager`, escalate to
@@ -164,7 +166,7 @@ created/refreshed by `roles_rbac.py` on every run.
   no report/export/delete), granted by `install.ensure_portal_permissions()`.
 - Every report is assigned and emailed to its desk: `catalog.DEPARTMENTS` maps
   Maintenance and IT to `umair.nawaz@solrisestores.com` and HR to
-  `daniyal@solrise.com`.
+  `hr@solrisestores.com`.
 
 ---
 
@@ -179,13 +181,13 @@ Role codes: `SADM`=Solrise Super Admin (+ System Manager) · `ADM`=Solrise Admin
 
 ### 3.1 Support
 
-| DocType | CUS | SHM | SPM | ADM | SADM |
-|---|:--:|:--:|:--:|:--:|:--:|
-| Issue | R/W/C **O** | R/W/C/email/report | R/W/C/D/email/report/export/share | R/W/C/D/email/report/export/share | all |
-| Service Level Agreement | - | - | R/W/C | R/W/C/D | all |
-| Assignment Rule | - | - | R/W/C | R/W/C/D | all |
-| Workflow / State / Action Master | - | - | - | R/W/C | all |
-| Notification | - | - | - | R/W/C | all |
+| DocType | CUS | SHM | SPM | HRM | ADM | SADM |
+|---|:--:|:--:|:--:|:--:|:--:|:--:|
+| Issue | R/W/C **O** | R/W/C/email/report | R/W/C/D/email/report/export/share | R/W/C/email/report **PQ (HR)** | R/W/C/D/email/report/export/share | all |
+| Service Level Agreement | - | - | R/W/C | - | R/W/C/D | all |
+| Assignment Rule | - | - | R/W/C | - | R/W/C/D | all |
+| Workflow / State / Action Master | - | - | - | - | R/W/C | all |
+| Notification | - | - | - | - | R/W/C | all |
 
 ### 3.2 Stores, vendors and accounts
 
@@ -219,13 +221,13 @@ Role codes: `SADM`=Solrise Super Admin (+ System Manager) · `ADM`=Solrise Admin
 
 ## 4. Row-level restrictions
 
-Only the portal uses a row rule today:
-
 - **Store managers (`Customer`)** see only their own `Issue` rows through
-  `if_owner = 1` on the `Issue` permission row (docs/17). No
-  `permission_query_conditions` / `has_permission` hook is registered - the
-  retired `Support Agent` / `Department Head` row rules were removed with those
-  roles.
+  `if_owner = 1` on the `Issue` permission row (docs/17).
+- **HR Manager** holds a broad `Issue` role permission so HR-desk portal tickets
+  can be worked; `solrise_erp.permissions.issue_query_conditions` and
+  `issue_has_permission` narrow it to `solrise_department = 'HR'` plus the
+  manager's own/assigned rows. `Support Manager`, `Solrise Admin`,
+  `Solrise Super Admin` and `System Manager` stay unrestricted.
 - **User Permission** (Company / Department) is the mechanism for scoping any
   future role to a set of records - never a new role per store or department.
 - **Permission levels** (permlevel 1 + a role rule) protect sensitive fields

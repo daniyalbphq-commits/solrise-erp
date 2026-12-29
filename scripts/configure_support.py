@@ -20,7 +20,7 @@ who answers the mail and the Assignment Rule routed to that same person.
 Idempotent, and it only ever touches the users named here:
 
     SUPPORT_ROUTING_USERS='umair.nawaz@solrisestores.com' \
-    SUPPORT_ACCESS_ONLY_USERS='daniyalbphq@gmail.com,daniyal@solrise.com' \
+    SUPPORT_ACCESS_ONLY_USERS='daniyalbphq@gmail.com' \
         SITE_ENV=aws ./scripts/run-python.sh scripts/configure_support.py
 
 Inputs come from the environment (defaults match the live site):
@@ -44,7 +44,7 @@ ROLE = os.environ.get("SUPPORT_MANAGER_ROLE", "Support Manager").strip() or "Sup
 RULE = os.environ.get("SUPPORT_RULE", "Solrise Support Routing").strip() or "Solrise Support Routing"
 
 DEFAULT_ROUTING = "umair.nawaz@solrisestores.com"
-DEFAULT_ACCESS_ONLY = "daniyalbphq@gmail.com,daniyal@solrise.com"
+DEFAULT_ACCESS_ONLY = "daniyalbphq@gmail.com"
 
 ISSUE = "Issue"
 
@@ -79,8 +79,8 @@ def strip_role_from_profile(email):
     """Remove ROLE from the user's Role Profile, if they have one.
 
     Frappe re-applies `role_profile_name` on every User save, which silently
-    undoes a child-table edit - exactly what happened here: `daniyal@solrise.com`
-    is on the site-local `HR` profile, which lists `Support Manager`, so removing
+    undoes a child-table edit - exactly what happened here: `hr@solrisestores.com`
+    is on the site-local `HR` profile, which listed `Support Manager`, so removing
     the role from the user alone did nothing. Returns the profile name when it
     was changed, else None.
     """
