@@ -16,7 +16,7 @@
 # some other process rewrites underneath it.
 #
 #   branch                                     commit
-solrise_erp-app                                6aa771b82aa4fccca5e2fdd578640da7d01645cf
+solrise_erp-app                                c4edc319d804feae98012d70a82f09ac9801c93c
 
 # 2026-12-30  Accounting-mailbox invoice intake (docs/22). Twice-daily IMAP
 #             pull (`pull_invoice_mail`) stores each attachment once by SHA-256
@@ -36,7 +36,11 @@ solrise_erp-app                                6aa771b82aa4fccca5e2fdd578640da7d
 #             (Pillow pinned <13 for Frappe's Pillow~=12.3). Verified locally
 #             on the real SOLRISE 25 Bimbo invoice and a live read-only
 #             `info@` pull; matcher hardened against shared sender domains
-#             and short single-token name variants.
+#             and short single-token name variants. Follow-up after live
+#             verification: intake Files are named `<sha12>-<original>` and
+#             reuse existing bytes through a copied File record, because
+#             cloud_storage dedupes by content hash and by file-name versions
+#             (it deleted the newly inserted File and merged same-named PDFs).
 #
 
 # 2026-12-30  HR desk routing and HR Manager issue scope. The portal's HR desk

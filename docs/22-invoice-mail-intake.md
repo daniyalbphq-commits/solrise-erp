@@ -140,7 +140,13 @@ The account's password is read from the `Email Account` record
      there) and stores nothing;
    * if absent: inserts the intake row, creates a **private** `File` attached
      to it (which goes to the configured S3 media bucket as usual), and links
-     the File back onto the row;
+     the File back onto the row. The stored file name is prefixed with the
+     content hash (`<sha12>-<original>`) so two different invoices that share a
+     file name (e.g. several `BLOP25A1.pdf`) are not merged as versions by
+     `cloud_storage`. When the same bytes already exist as another File (for
+     example Frappe's own Communication attachment), a File record is copied
+     to point at the same `file_url` - no new S3 object, and the original
+     attachment is left untouched;
    * advances the cursor and commits per message.
 7. When at least one new file was stored and `intake_process_immediately` is
    on, enqueues `process_invoice_intake` on the `long` queue.
