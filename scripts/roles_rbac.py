@@ -350,6 +350,39 @@ def ensure_role_profile(profile_name, roles):
     return profile_name
 
 
+def prune_role_profiles():
+    """Drop retired roles from every Role Profile.
+
+    A Role Profile re-applies its roles on every User save, so a profile that
+    still lists a retired role would put the role name back in `Has Role` - and
+    the stock DocPerm rows for that name still exist. Pruning first is what
+    makes disabling/deleting a role stick.
+    """
+    changed = []
+    for row in frappe.get_all("Role Profile", fields=["name"], limit_page_length=0):
+        name = row.get("name")
+        try:
+            doc = frappe.get_doc("Role Profile", name)
+        except Exception:  # noqa: BLE001
+            continue
+        roles = [r.role for r in (doc.get("roles") or [])]
+        keep = [role for role in roles if role in KEEP_ROLES]
+        if keep == roles:
+            continue
+        dropped = [role for role in roles if role not in KEEP_ROLES]
+        print("  ~ Role Profile %s: drops %s" % (name, dropped))
+        if DRY_RUN:
+            continue
+        doc.set("roles", [])
+        for role in keep:
+            doc.append("roles", {"role": role})
+        doc.save(ignore_permissions=True)
+        changed.append(name)
+    if changed and not DRY_RUN:
+        frappe.db.commit()
+    return changed
+
+
 def _users_holding(role):
     try:
         return sorted(
@@ -465,6 +498,8 @@ def main():
             print("  ! profile %s failed: %s" % (profile_name, exc))
 
     if CLEAN_ROLES:
+        print("\nPruning Role Profiles")
+        prune_role_profiles()
         print("\nRetiring roles outside the catalogue")
         retire_unlisted_roles()
         report_retired_references()
