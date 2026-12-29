@@ -57,7 +57,7 @@ SETTINGS_DEFAULTS = [
 	("intake_ocr_engine", "Auto"),
 	("intake_min_confidence", 0.75),
 	("intake_process_immediately", 1),
-	("enable_invoice_deadlines", 1),
+	("disable_invoice_deadlines", 0),
 	("invoice_deadline_days", 5),
 	("invoice_deadline_assignee", "hr@solrisestores.com"),
 ]

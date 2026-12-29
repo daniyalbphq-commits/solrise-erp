@@ -171,7 +171,7 @@ def check_invoice_deadlines():
 	"""Daily job: flag Vendor Invoices due soon and raise an Issue for each."""
 	summary = {"checked": 0, "issues": 0, "errors": 0}
 	try:
-		if not cint(_setting("enable_invoice_deadlines", 1)):
+		if cint(_setting("disable_invoice_deadlines", 0)):
 			frappe.logger().info("invoice_intake.check_invoice_deadlines: disabled")
 			return summary
 		lock_key = "solrise_invoice_deadline_lock"

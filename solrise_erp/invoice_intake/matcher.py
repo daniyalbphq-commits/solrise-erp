@@ -116,7 +116,28 @@ def name_variants(name):
                 variants.add(" ".join(tail_core[:3]))
             break
 
-    return {variant for variant in variants if len(variant) >= 3}
+    return {variant for variant in variants if _usable_variant(variant)}
+
+
+def _significant_tokens(tokens):
+    """Tokens that carry a party's identity (no stop words, suffixes or 1-char noise)."""
+    return [
+        token
+        for token in tokens
+        if token not in STOP_WORDS and token not in LEGAL_SUFFIXES and len(token) >= 2
+    ]
+
+
+def _usable_variant(variant):
+    tokens = variant.split()
+    significant = _significant_tokens(tokens)
+    if not significant:
+        return False
+    if len(tokens) == 1:
+        # A single short token such as `ice` (from `The Ice Company`) matches
+        # ordinary invoice prose; only a distinctive single word may match.
+        return len(variant) >= 5
+    return True
 
 
 def party_score(text_folded, party_name):
@@ -137,11 +158,14 @@ def party_score(text_folded, party_name):
                 score = 0.7
             best = max(best, score)
             continue
-        if len(tokens) >= 2:
+        significant = _significant_tokens(tokens)
+        if len(significant) >= 2:
             hits = sum(
-                1 for token in tokens if re.search(r"\b" + re.escape(token) + r"\b", text_folded)
+                1
+                for token in significant
+                if re.search(r"\b" + re.escape(token) + r"\b", text_folded)
             )
-            ratio = hits / float(len(tokens))
+            ratio = hits / float(len(significant))
             if hits >= 2 and ratio >= 0.85:
                 best = max(best, min(0.95, 0.6 + 0.35 * ratio))
     return round(best, 3)

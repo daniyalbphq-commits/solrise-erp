@@ -62,6 +62,18 @@ class TestMatcher(unittest.TestCase):
 			matcher.party_score(matcher.fold("completely unrelated text"), "Tour Ice"),
 			0.0,
 		)
+		# `ice` alone (from `The Ice Company`) must not match ordinary invoice prose.
+		self.assertEqual(
+			matcher.party_score(
+				matcher.fold("Store close report: ice sales and other items"),
+				"The Ice Company",
+			),
+			0.0,
+		)
+		self.assertEqual(
+			matcher.party_score(matcher.fold("Sunrise Delivery invoice"), "Sunrise"),
+			1.0,
+		)
 
 	def test_normalize_account(self):
 		self.assertEqual(matcher.normalize_account("330 1263975"), "3301263975")
@@ -202,7 +214,7 @@ class TestImapClient(unittest.TestCase):
 	def test_parse_message_keeps_pdf_and_skips_tiny_image(self):
 		parsed = imap_client.parse_message(self._message(), uid=42)
 		self.assertEqual(parsed["uid"], 42)
-		self.assertEqual(parsed["message_id"], "<abc@tourice.com>")
+		self.assertEqual(parsed["message_id"], "abc@tourice.com")
 		self.assertEqual(parsed["sender"], "billing@tourice.com")
 		self.assertEqual(parsed["subject"], "Invoice for SOLRISE 25")
 		self.assertEqual(parsed["received_on"].isoformat(), "2026-12-22T10:00:00")

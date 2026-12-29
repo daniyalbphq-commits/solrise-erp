@@ -147,7 +147,9 @@ def _get_cursor(email_account, folder):
 
 def _source_payload(message):
 	return {
-		"message_id": _clip(message.get("message_id"), 140),
+		"message_id": _clip(
+			imap_client.normalize_message_id(message.get("message_id")), 140
+		),
 		"sender": _clip(message.get("sender"), 140),
 		"subject": _clip(message.get("subject"), 140),
 		"received_on": message.get("received_on"),
@@ -201,9 +203,12 @@ def _record_duplicate_source(intake_name, message):
 		doc = frappe.get_doc(INTAKE_DOCTYPE, intake_name)
 		payload = _source_payload(message)
 		message_id = payload["message_id"]
-		if not message_id or message_id == doc.message_id:
+		if not message_id or message_id == imap_client.normalize_message_id(doc.message_id):
 			return False
-		known = {row.message_id for row in (doc.get("sources") or [])}
+		known = {
+			imap_client.normalize_message_id(row.message_id)
+			for row in (doc.get("sources") or [])
+		}
 		if message_id in known:
 			return False
 		doc.append("sources", payload)
@@ -454,15 +459,34 @@ def _party_candidates(doc, text, store=None):
 	sender_email = _sender_email(doc.sender)
 	sender_domain = sender_email.split("@", 1)[1] if "@" in sender_email else ""
 	linked = _store_linked_names(store)
+	parties = _load_parties()
+
+	# The same address (or domain) can be shared by several masters (e.g. two
+	# distributors using noreply@vtinfo.com). It is a strong pin only when one
+	# party owns it; otherwise it is a small hint and the document text decides.
+	email_counts = {}
+	domain_counts = {}
+	for party in parties:
+		email = (party.get("email") or "").strip().lower()
+		if not email:
+			continue
+		email_counts[email] = email_counts.get(email, 0) + 1
+		if "@" in email:
+			domain = email.split("@", 1)[1]
+			domain_counts[domain] = domain_counts.get(domain, 0) + 1
 
 	candidates = []
-	for party in _load_parties():
+	for party in parties:
 		score = matcher.party_score(folded, party["name"])
 		email = (party.get("email") or "").strip().lower()
 		if email and sender_email and email == sender_email:
-			score = max(score, 1.0)
+			if email_counts.get(email, 0) <= 1:
+				score = max(score, 1.0)
+			else:
+				score = min(1.0, score + 0.2)
 		elif email and sender_domain and sender_domain in email:
-			score = min(1.0, score + 0.35)
+			boost = 0.35 if domain_counts.get(sender_domain, 0) <= 2 else 0.15
+			score = min(1.0, score + boost)
 		if linked.get(party["type"]) and party["name"] in linked[party["type"]]:
 			score = min(1.0, score + 0.1)
 		if (party.get("status") or "") == "Inactive":

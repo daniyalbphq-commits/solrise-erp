@@ -51,7 +51,7 @@
   "intake_min_confidence",
   "intake_process_immediately",
   "invoice_deadline_section",
-  "enable_invoice_deadlines",
+  "disable_invoice_deadlines",
   "invoice_deadline_days",
   "invoice_deadline_assignee"
  ],
@@ -345,11 +345,11 @@
    "label": "Invoice Deadlines"
   },
   {
-   "default": "1",
-   "description": "When on, the deadline job flags Vendor Invoices due within the window below by creating an Issue.",
-   "fieldname": "enable_invoice_deadlines",
+   "default": "0",
+   "description": "Leave unchecked: the daily job flags Vendor Invoices due within the window by creating an Issue. Check to turn it off.",
+   "fieldname": "disable_invoice_deadlines",
    "fieldtype": "Check",
-   "label": "Enable Invoice Deadlines"
+   "label": "Disable Invoice Deadlines"
   },
   {
    "default": "5",

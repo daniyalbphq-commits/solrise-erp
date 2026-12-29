@@ -104,6 +104,11 @@ def iter_new_messages(conn, last_uid=0, since_date=None, limit=50):
         yield uid, parse_message(raw, uid)
 
 
+def normalize_message_id(value):
+    """Message-ID without angle brackets (Frappe escapes ``<``/``>`` in Data fields)."""
+    return str(value or "").strip().strip("<>").strip()
+
+
 def _clean_header(value):
     if value is None:
         return ""
@@ -144,7 +149,9 @@ def parse_message(raw, uid=0):
     "attachments": [{"filename", "content_type", "content", "size"}]}``.
     """
     msg = email.message_from_bytes(raw, policy=policy.default)
-    message_id = _clean_header(msg.get("Message-ID")) or "uid:{0}".format(uid)
+    message_id = normalize_message_id(
+        _clean_header(msg.get("Message-ID")) or "uid:{0}".format(uid)
+    )
     sender = _sender_address(msg.get("From"))
     subject = _clean_header(msg.get("Subject"))
     received_on = _parse_date(msg.get("Date"))
