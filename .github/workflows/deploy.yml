@@ -23,6 +23,9 @@
 #   Variable  AWS_DEPLOY_ROLE_ARN   optional; defaults to the Terraform role
 #   Variable  AWS_INSTANCE_ID       optional; defaults to the production host
 #   Variable  CD_CLEAN_ROLES        default 1; set 0 to keep UI-added roles
+#
+# The role may send only AWS-RunShellScript to the one app instance; it can read
+# the command invocation to report the exit status.
 # =============================================================================
 
 name: deploy

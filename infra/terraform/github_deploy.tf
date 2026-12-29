@@ -72,7 +72,8 @@ data "aws_iam_policy_document" "github_deploy_ssm" {
     actions = ["ssm:SendCommand"]
 
     resources = [
-      "arn:aws:ssm:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:document/AWS-RunShellScript",
+      # AWS-managed documents carry no account ID in their ARN.
+      "arn:aws:ssm:${data.aws_region.current.name}::document/AWS-RunShellScript",
       "arn:aws:ec2:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:instance/${aws_instance.main.id}",
     ]
   }
