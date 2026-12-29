@@ -242,6 +242,15 @@ def _insert_intake_file(intake_doc, file_name, content):
 				for child_field in ("file_association", "versions"):
 					if copy.meta.has_field(child_field):
 						copy.set(child_field, [])
+				# cloud_storage's after_insert merges a new File into an existing one with
+				# the same content hash unless it already carries an association. Keep the
+				# intake association on the copy so the copy survives and the original
+				# (e.g. a Communication attachment) is not re-pointed.
+				if copy.meta.has_field("file_association"):
+					copy.append(
+						"file_association",
+						{"link_doctype": INTAKE_DOCTYPE, "link_name": intake_doc.name},
+					)
 				copy.flags.copy_from_existing_file = True
 				copy.flags.associating_files = True
 				copy.flags.cloud_storage = True
