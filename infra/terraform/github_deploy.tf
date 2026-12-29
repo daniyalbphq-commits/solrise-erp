@@ -12,6 +12,15 @@
 
 locals {
   enable_github_deploy = var.enable_github_deploy && var.github_repository != ""
+  # GitHub's OIDC subject carries immutable numeric IDs
+  # (`repo:owner@123/repo@456:ref:refs/heads/main`) unless disabled; the classic
+  # form (`repo:owner/repo:ref:...`) is still accepted as a fallback.
+  github_repository_parts = split("/", var.github_repository)
+  github_repository_pattern = (
+    length(local.github_repository_parts) == 2
+    ? "${local.github_repository_parts[0]}@*/${local.github_repository_parts[1]}@*"
+    : var.github_repository
+  )
 }
 
 data "aws_iam_policy_document" "github_deploy_assume" {
@@ -32,12 +41,14 @@ data "aws_iam_policy_document" "github_deploy_assume" {
       values   = ["sts.amazonaws.com"]
     }
 
-    # Temporarily repository-wide while the deploy workflow prints the actual
-    # OIDC `sub` claim; narrow back to the main ref once confirmed.
+    # Accept both GitHub OIDC subject formats, locked to this repo and ref.
     condition {
       test     = "StringLike"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${var.github_repository}:*"]
+      values = [
+        "repo:${var.github_repository}:ref:${var.github_oidc_branch}",
+        "repo:${local.github_repository_pattern}:ref:${var.github_oidc_branch}",
+      ]
     }
   }
 }

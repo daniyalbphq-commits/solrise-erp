@@ -45,11 +45,15 @@ data "aws_iam_policy_document" "github_assume" {
       values   = ["sts.amazonaws.com"]
     }
 
-    # repo:owner/name:ref:refs/heads/main
+    # repo:owner/name:ref:refs/heads/main (classic) or the immutable-ID form
+    # repo:owner@123/name@456:ref:refs/heads/main.
     condition {
       test     = "StringLike"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${var.github_repository}:ref:${var.github_oidc_branch}"]
+      values = [
+        "repo:${var.github_repository}:ref:${var.github_oidc_branch}",
+        "repo:${local.github_repository_pattern}:ref:${var.github_oidc_branch}",
+      ]
     }
   }
 }
