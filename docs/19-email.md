@@ -149,9 +149,8 @@ new Issue across a named user list and emails whoever it picks.
 
 So the role was doing two jobs at once - permission *and* notification - and an
 administrator who also worked tickets received every support mail. The two can be
-separated, because `Support Team` and `Support Agent` grant the same `Issue`
-permissions as `Support Manager` (read/write/create/share - see `install.py` and
-the Custom DocPerm on `Issue`):
+separated, because `Solrise Admin` also grants `Issue` permissions
+(read/write/create/share - see `scripts/roles_rbac.py`):
 
 ```bash
 make support          # SUPPORT_* in the environment
@@ -159,9 +158,10 @@ make support          # SUPPORT_* in the environment
 
 `scripts/configure_support.py` leaves `Support Manager` to the one person who
 answers the mail and points the Assignment Rule at that same person, while the
-accounts that only need access keep `Support Team` / `Support Agent`. Defaults:
-mail and routing to `umair.nawaz@solrisestores.com`; `daniyalbphq@gmail.com` and
-`daniyal@solrise.com` keep access and lose the role. Idempotent, and it only ever
+accounts that only need access keep `Solrise Admin` (or `Solrise Super Admin` /
+`System Manager`). Defaults: mail and routing to
+`umair.nawaz@solrisestores.com`; `daniyalbphq@gmail.com` and `daniyal@solrise.com`
+keep access and lose the `Support Manager` role. Idempotent, and it only ever
 touches the users named in `SUPPORT_ROUTING_USERS` / `SUPPORT_ACCESS_ONLY_USERS`.
 
 **A customer portal report is routed by *desk*, not by this role.** The portal

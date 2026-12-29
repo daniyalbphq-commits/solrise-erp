@@ -28,14 +28,15 @@ SITES_PATH = "/home/frappe/frappe-bench/sites"
 # scripts/configure_s3_media.py, not here.
 REQUIRED_APPS = ["erpnext", "hrms", "solrise_erp"]
 BRAND = "Solrise"
-# Roles the app and scripts/roles_rbac.py create; a missing one means the RBAC
-# matrix never applied.
+# Company roles (docs/11-rbac.md); a missing one means the RBAC matrix never applied.
 EXPECTED_ROLES = [
-    "Support Agent",
-    "Support Manager",
-    "CRM User",
-    "CRM Manager",
+    "Solrise Super Admin",
     "Solrise Admin",
+    "HR Manager",
+    "Support Manager",
+    "Accounts Manager",
+    "Shift Manager",
+    "Customer",
 ]
 
 failures = []
@@ -344,6 +345,14 @@ def check_vendors():
         ok("vendor invoices", f"{invoices} invoice(s)")
     elif frappe.db.exists("DocType", "Vendor Invoice"):
         warn("vendor invoices", "no invoices yet")
+
+    # The two sidebar entries the app owns: the vendor masters and the store list.
+    for workspace in ("Solrise Vendors", "Stores"):
+        check(
+            f"Workspace {workspace!r}",
+            frappe.db.exists("Workspace", workspace),
+            "sidebar entry created by solrise_erp on migrate",
+        )
 
 
 def main():

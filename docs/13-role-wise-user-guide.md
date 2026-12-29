@@ -73,22 +73,24 @@ flowchart LR
 
 | Module (PLAN) | Job function | Role Profile to assign | Primary DocTypes |
 |---|---|---|---|
-| Administration | IT / platform owner | Solrise Administrator | User, Role, Workflow, SLA, Assignment Rule |
-| HR (HRMS) | HR executive | Solrise HR Executive | Employee, Leave Allocation, Attendance Request |
-| HR (HRMS) | HR manager / approver | Solrise Department Head | Leave Application, Expense Claim |
-| HR (HRMS) | Employee self-service | Solrise Employee | Leave Application, Expense Claim, Issue |
-| Service Desk | Support agent | Solrise Support Agent | Issue |
-| Service Desk | Support supervisor | Solrise Support Supervisor | Issue, Assignment Rule |
-| CRM | Sales / CRM executive | Solrise CRM Executive | Lead, Opportunity, Quotation, Contact |
-| CRM | Sales manager | Solrise CRM Supervisor | Lead, Opportunity, Quotation |
-| Accounts | Accountant | standard `Accounts User` | Sales Invoice, Purchase Invoice, Payment Entry |
-| Accounts | Finance approver | Solrise Finance Approver | Payment Entry, Purchase Order, Sales Invoice |
-| Purchasing | Purchase officer | standard `Purchase User` | Material Request, Purchase Order, Purchase Receipt |
-| Portal | Customer | Solrise Customer | Issue (own records only) |
+| Administration | IT / platform owner | `Solrise Super Admin` | User, Role, Workflow, SLA, Assignment Rule, System Settings |
+| Administration | Operations admin | `Solrise Admin` | all business DocTypes (read/write), workflow/reporting |
+| HR (HRMS) | HR manager / approver | `Solrise HR Manager` | Employee, Leave Application, Leave Allocation, Attendance Request, Expense Claim |
+| Service Desk | Support manager | `Solrise Support Manager` | Issue, Service Level Agreement, Assignment Rule |
+| Accounts | Accounts manager | `Solrise Accounts Manager` | Vendor / Utility Provider / Vendor Invoice, Customer vendor tables, Payment Entry, Purchase Order, Sales Invoice, Expense Claim |
+| Store operations | Shift manager | `Solrise Shift Manager` | Issue, Customer, Contact, Address (starting set) |
+| Portal | Store manager | `Solrise Store Manager` | Issue (own records only), `/start` store picker |
 
-> Role Profiles are the single point of truth: change a person's Role Profile and
-> their workspace, permissions and chat menu all follow. Full definitions in
-> `docs/11-rbac.md` section 1.
+> **Role catalogue updated (2026-12-30).** The company roles are now
+> `Solrise Super Admin`, `Solrise Admin`, `HR Manager`, `Support Manager`,
+> `Accounts Manager`, `Shift Manager` and the portal `Customer` (store managers).
+> The older `Employee`, `Support Agent`, `CRM User`, `CRM Manager`,
+> `Finance Approver` and `Department Head` roles are retired; sections below
+> that describe those job functions still show the flow, but assign the mapped
+> profile above (see `docs/11-rbac.md` sections 1 and 6). Role Profiles are the
+> single point of truth: change a person's Role Profile and their workspace,
+> permissions and chat menu all follow. Full definitions in `docs/11-rbac.md`
+> section 1.
 
 ---
 

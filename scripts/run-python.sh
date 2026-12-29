@@ -49,6 +49,9 @@ compose exec -T \
   -e "SUPPORT_ACCESS_ONLY_USERS=${SUPPORT_ACCESS_ONLY_USERS:-}" \
   -e "SUPPORT_MANAGER_ROLE=${SUPPORT_MANAGER_ROLE:-}" \
   -e "SUPPORT_RULE=${SUPPORT_RULE:-}" \
+  -e "CLEAN_ROLES=${CLEAN_ROLES:-}" \
+  -e "DELETE_ROLES=${DELETE_ROLES:-}" \
+  -e "DRY_RUN=${DRY_RUN:-}" \
   backend bash -lc \
   'cd /home/frappe/frappe-bench/sites && ../env/bin/python -' < "${FILE}"
 log "done"

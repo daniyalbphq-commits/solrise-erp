@@ -23,7 +23,7 @@ export
 .PHONY: help image local-up local-down init site logs ps shell \
         prod-up prod-down prod-logs aws-up aws-down aws-logs aws-rollout \
         backup restore fixtures pull-fixtures media verify branding app-fixtures \
-        stores mail assistant support clear-cache verify-portal logins
+        stores mail assistant support clear-cache verify-portal logins roles
 
 help: ## Show this help
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | \
@@ -75,6 +75,9 @@ assistant: ## Configure the LLM assistant "Ask Solrise" (ASSISTANT_* in the envi
 
 support: ## Point support mail at one person without dropping anyone's access (SUPPORT_* in the environment)
 	./scripts/run-python.sh scripts/configure_support.py
+
+roles: ## Apply company roles + profiles (CLEAN_ROLES=1 [DELETE_ROLES=1] also retires all other roles)
+	./scripts/run-python.sh scripts/roles_rbac.py
 
 init: image local-up site ## Full local bring-up in one shot
 

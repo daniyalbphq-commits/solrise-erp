@@ -10,7 +10,7 @@
   "send_email_alert": 1,
   "states": [
    {
-    "allow_edit": "HR User",
+    "allow_edit": "HR Manager",
     "avoid_status_override": 0,
     "doc_status": "0",
     "is_optional_state": 0,
@@ -156,7 +156,7 @@
   "send_email_alert": 1,
   "states": [
    {
-    "allow_edit": "HR User",
+    "allow_edit": "HR Manager",
     "avoid_status_override": 0,
     "doc_status": "0",
     "is_optional_state": 0,
@@ -172,7 +172,7 @@
     "workflow_builder_id": null
    },
    {
-    "allow_edit": "Finance Approver",
+    "allow_edit": "Accounts Manager",
     "avoid_status_override": 0,
     "doc_status": "1",
     "is_optional_state": 0,
@@ -188,7 +188,7 @@
     "workflow_builder_id": null
    },
    {
-    "allow_edit": "Finance Approver",
+    "allow_edit": "Accounts Manager",
     "avoid_status_override": 0,
     "doc_status": "0",
     "is_optional_state": 0,
@@ -224,7 +224,7 @@
    {
     "action": "Approve",
     "allow_self_approval": 0,
-    "allowed": "Finance Approver",
+    "allowed": "Accounts Manager",
     "condition": null,
     "next_state": "Approved",
     "parent": "Solrise Expense Approval",
@@ -237,7 +237,7 @@
    {
     "action": "Reject",
     "allow_self_approval": 1,
-    "allowed": "Finance Approver",
+    "allowed": "Accounts Manager",
     "condition": null,
     "next_state": "Rejected",
     "parent": "Solrise Expense Approval",
@@ -250,7 +250,7 @@
    {
     "action": "Escalate",
     "allow_self_approval": 1,
-    "allowed": "Finance Approver",
+    "allowed": "Accounts Manager",
     "condition": null,
     "next_state": "Escalated",
     "parent": "Solrise Expense Approval",
@@ -302,7 +302,7 @@
   "send_email_alert": 1,
   "states": [
    {
-    "allow_edit": "Finance Approver",
+    "allow_edit": "Accounts Manager",
     "avoid_status_override": 0,
     "doc_status": "0",
     "is_optional_state": 0,
@@ -318,7 +318,7 @@
     "workflow_builder_id": null
    },
    {
-    "allow_edit": "Finance Approver",
+    "allow_edit": "Accounts Manager",
     "avoid_status_override": 0,
     "doc_status": "1",
     "is_optional_state": 0,
@@ -334,7 +334,7 @@
     "workflow_builder_id": null
    },
    {
-    "allow_edit": "Finance Approver",
+    "allow_edit": "Accounts Manager",
     "avoid_status_override": 0,
     "doc_status": "0",
     "is_optional_state": 0,
@@ -370,7 +370,7 @@
    {
     "action": "Approve",
     "allow_self_approval": 0,
-    "allowed": "Finance Approver",
+    "allowed": "Accounts Manager",
     "condition": null,
     "next_state": "Approved",
     "parent": "Solrise Purchase Order Approval",
@@ -383,7 +383,7 @@
    {
     "action": "Reject",
     "allow_self_approval": 1,
-    "allowed": "Finance Approver",
+    "allowed": "Accounts Manager",
     "condition": null,
     "next_state": "Rejected",
     "parent": "Solrise Purchase Order Approval",
@@ -396,7 +396,7 @@
    {
     "action": "Escalate",
     "allow_self_approval": 1,
-    "allowed": "Finance Approver",
+    "allowed": "Accounts Manager",
     "condition": null,
     "next_state": "Escalated",
     "parent": "Solrise Purchase Order Approval",
@@ -448,7 +448,7 @@
   "send_email_alert": 1,
   "states": [
    {
-    "allow_edit": "Finance Approver",
+    "allow_edit": "Accounts Manager",
     "avoid_status_override": 0,
     "doc_status": "0",
     "is_optional_state": 0,
@@ -464,7 +464,7 @@
     "workflow_builder_id": null
    },
    {
-    "allow_edit": "Finance Approver",
+    "allow_edit": "Accounts Manager",
     "avoid_status_override": 0,
     "doc_status": "1",
     "is_optional_state": 0,
@@ -480,7 +480,7 @@
     "workflow_builder_id": null
    },
    {
-    "allow_edit": "Finance Approver",
+    "allow_edit": "Accounts Manager",
     "avoid_status_override": 0,
     "doc_status": "0",
     "is_optional_state": 0,
@@ -516,7 +516,7 @@
    {
     "action": "Approve",
     "allow_self_approval": 0,
-    "allowed": "Finance Approver",
+    "allowed": "Accounts Manager",
     "condition": null,
     "next_state": "Approved",
     "parent": "Solrise Payment Approval",
@@ -529,7 +529,7 @@
    {
     "action": "Reject",
     "allow_self_approval": 1,
-    "allowed": "Finance Approver",
+    "allowed": "Accounts Manager",
     "condition": null,
     "next_state": "Rejected",
     "parent": "Solrise Payment Approval",
@@ -542,7 +542,7 @@
    {
     "action": "Escalate",
     "allow_self_approval": 1,
-    "allowed": "Finance Approver",
+    "allowed": "Accounts Manager",
     "condition": null,
     "next_state": "Escalated",
     "parent": "Solrise Payment Approval",

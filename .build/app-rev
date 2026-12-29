@@ -16,7 +16,20 @@
 # some other process rewrites underneath it.
 #
 #   branch                                     commit
-solrise_erp-app                                d68f69ecbd690d2ddabef9e6ef515989f5a88a34
+solrise_erp-app                                e41487a2ea542ac1ffa4177c1f64ef6a55d23ca7
+
+# 2026-12-30  Stores workspace in the sidebar, and the company role catalogue.
+#             `solrise_erp.stores.ensure_stores_workspace()` adds a `Stores`
+#             workspace beside `Solrise Vendors`. Roles are now `Solrise Super
+#             Admin`, `Solrise Admin`, `HR Manager`, `Support Manager`,
+#             `Accounts Manager`, `Shift Manager` and the portal `Customer`
+#             (store managers); `scripts/roles_rbac.py` defines the grants and
+#             Role Profiles, and `CLEAN_ROLES=1` retires every other role.
+#             Workflows/notifications/reports and the vendor DocTypes are
+#             retargeted (Finance Approver -> Accounts Manager, etc.); the old
+#             row-level hooks (Support Agent / Department Head) are removed.
+#             docs/11-rbac.md, docs/18-stores.md.
+#
 
 # 2026-12-22  Vendor Invoice name standard. New invoices are named
 #             `store-55-tour-ice-2026-12-22-1766411600123`: the store number,

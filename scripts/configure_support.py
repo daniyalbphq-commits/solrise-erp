@@ -12,12 +12,10 @@ the `Support Manager` role or the `Solrise Support Routing` Assignment Rule:
   and emails whoever it picks
 
 So one role is doing two jobs - permission and notification - and an
-administrator who also works tickets receives every support mail. Permission
-does not have to be dropped to fix that: `Support Team` and `Support Agent`
-grant the same `Issue` permissions as `Support Manager` (read/write/create/
-share - see `install.py` and the Custom DocPerm on `Issue`). This leaves the
-`Support Manager` role to the one person who answers the mail, and the
-Assignment Rule routed to that same person.
+administrator who also works tickets receives every support mail. Permission does
+not have to be dropped to fix that: `Solrise Admin` grants `Issue` access as well
+(see `roles_rbac.py`). This leaves the `Support Manager` role to the one person
+who answers the mail and the Assignment Rule routed to that same person.
 
 Idempotent, and it only ever touches the users named here:
 
@@ -137,7 +135,7 @@ def check_access_kept(email):
         )
     except Exception as exc:  # noqa: BLE001
         return None, "could not read roles: {0}".format(exc)
-    for candidate in ("Support Team", "Support Agent", "System Manager", "Department Head"):
+    for candidate in ("Solrise Admin", "Solrise Super Admin", "System Manager"):
         if candidate in roles:
             return candidate, None
     return None, "no Issue-access role left: {0}".format(sorted(roles))

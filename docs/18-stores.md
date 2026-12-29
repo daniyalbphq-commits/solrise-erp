@@ -10,6 +10,15 @@ report say *which store it came from*.
 The vendors each store buys from hang off the same `Customer` - see
 [`docs/20-vendors.md`](20-vendors.md).
 
+The store list also has its own **Stores** workspace in the Desk sidebar, beside
+`Solrise Vendors` (sequence order 3.0, after `Solrise Maintenance` and
+`Solrise Vendors`). `solrise_erp.stores.ensure_stores_workspace()` creates or
+refreshes it on every migrate: shortcuts to `Stores`, `Contacts` and `Addresses`,
+the same DocTypes linked from the workspace cards. Its roles match the
+`Solrise Vendors` workspace (`Solrise Admin`, `Solrise Super Admin`,
+`Accounts Manager`), so the two entries appear together for the same people. The
+`Customer` link is labelled `Stores` by `branding.ensure_link_labels()`.
+
 | | |
 |---|---|
 | Source | "New Stores info.xlsx", `Sheet1`, 36 rows |
