@@ -9,6 +9,7 @@ the account is created and then *proved* with a real SMTP send, not just a
 connection probe.
 
 Inputs (environment):
+    SL_EMAIL_ACCOUNT_NAME Email Account document name, default "Solrise Support"
     SL_EMAIL_ID       mailbox / login, default support@solrisestores.com
     SL_EMAIL_PASSWORD password for that mailbox
     SL_SMTP_HOST      default mail.solrisestores.com
@@ -16,6 +17,8 @@ Inputs (environment):
     SL_IMAP_HOST      default SL_SMTP_HOST
     SL_IMAP_PORT      default 993 (implicit TLS)
     SL_ENABLE_INCOMING  "1" to also configure the IMAP side (default off)
+    SL_DEFAULT_OUTGOING "0" to add the account without taking over the site's
+                        default outgoing sender (default on, for a single account)
     SL_TEST_TO        optional recipient for a real test email
     SITE_NAME         default erp.localhost
 
@@ -40,7 +43,8 @@ IMAP_PORT = os.environ.get("SL_IMAP_PORT", "993")
 ENABLE_INCOMING = os.environ.get("SL_ENABLE_INCOMING") == "1"
 TEST_TO = os.environ.get("SL_TEST_TO")
 
-ACCOUNT_NAME = "Solrise Support"
+ACCOUNT_NAME = os.environ.get("SL_EMAIL_ACCOUNT_NAME", "Solrise Support")
+DEFAULT_OUTGOING = os.environ.get("SL_DEFAULT_OUTGOING", "1") != "0"
 
 
 def upsert_account():
@@ -68,7 +72,7 @@ def upsert_account():
         doc.ascii_encode_password = 0
 
         doc.enable_outgoing = 1
-        doc.default_outgoing = 1
+        doc.default_outgoing = 1 if DEFAULT_OUTGOING else 0
         doc.smtp_server = SMTP_HOST
         doc.smtp_port = str(SMTP_PORT)
         doc.use_ssl_for_outgoing = 1
@@ -86,6 +90,15 @@ def upsert_account():
 
         doc.password = PASSWORD
         doc.save(ignore_permissions=True)
+        if DEFAULT_OUTGOING:
+            # Only one account can be the site's default outgoing sender. Done
+            # after save so a newly inserted account has its name.
+            for other in frappe.get_all(
+                "Email Account",
+                filters={"name": ["!=", doc.name], "default_outgoing": 1},
+                pluck="name",
+            ):
+                frappe.db.set_value("Email Account", other, "default_outgoing", 0)
     finally:
         frappe.local.flags.in_install = False
     frappe.db.commit()

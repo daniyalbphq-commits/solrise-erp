@@ -9,7 +9,8 @@ should land there - but the `support@` credentials supplied were **rejected**
 `SL_EMAIL_ID` already defaults to `support@`; re-run the script with the right
 password (docs/19 section 6).
 
-Last updated: 2026-10-08. Section 6 (who support mail goes to) is new.
+Last updated: 2026-12-22. The `accounting@` mailbox was added with IMAP and SMTP
+enabled (section 2.1).
 
 ---
 
@@ -59,15 +60,38 @@ SL_EMAIL_PASSWORD='...' SITE_ENV=local ./scripts/configure_email.sh
 
 | Variable | Default | Meaning |
 |---|---|---|
+| `SL_EMAIL_ACCOUNT_NAME` | `Solrise Support` | Email Account document name |
 | `SL_EMAIL_ID` | `support@solrisestores.com` | mailbox the ERP sends as and logs in as |
 | `SL_EMAIL_PASSWORD` | *(required)* | that mailbox's password |
 | `SL_SMTP_HOST` / `SL_SMTP_PORT` | `mail.solrisestores.com` / `465` | outgoing server, implicit TLS |
 | `SL_ENABLE_INCOMING` | `0` | `1` also points the IMAP side at the same server |
+| `SL_DEFAULT_OUTGOING` | `1` | `0` adds the account without taking over the default outgoing sender |
 | `SL_TEST_TO` | *(unset)* | send a real test message to this address |
 | `SL_IMAP_HOST` / `SL_IMAP_PORT` | host / `993` | incoming server, implicit TLS |
 
-It is **idempotent**: the one Email Account (`Solrise Support`) is updated in
-place, so re-running after a password rotation is the supported path.
+It is **idempotent**: the named Email Account is updated in place, so re-running
+after a password rotation is the supported path. When `SL_DEFAULT_OUTGOING=1`
+the other accounts lose `default_outgoing`, so the site keeps one default sender.
+
+### 2.1 Additional mailboxes
+
+A second mailbox is added by naming it, and leaving the default outgoing sender
+alone with `SL_DEFAULT_OUTGOING=0`:
+
+```bash
+SL_EMAIL_ACCOUNT_NAME='Solrise Accounting' \
+SL_EMAIL_ID='accounting@solrisestores.com' \
+SL_EMAIL_PASSWORD='...' \
+SL_ENABLE_INCOMING=1 \
+SL_DEFAULT_OUTGOING=0 \
+SITE_ENV=aws ./scripts/configure_email.sh
+```
+
+`accounting@solrisestores.com` is configured this way as **Solrise Accounting**
+with IMAP 993 + SMTP 465. Its incoming side runs with the scheduler; remember
+that Frappe marks fetched mail as read on the server. Outgoing mail from that
+account works once it is selected; to make it the site-wide sender use
+`SL_DEFAULT_OUTGOING=1` instead.
 
 The script saves with `frappe.local.flags.in_install` set, which skips Frappe's
 connection probe on save, then opens the SMTP session itself. That way a failure
@@ -120,8 +144,10 @@ with `enable_incoming = 0`, deliberately:
 * Incoming mail creates `Communication` records against Issues. That is only
   useful if a dedicated address feeds the ERP.
 
-If you want it, use a dedicated mailbox (e.g. `support@`) and set
-`SL_ENABLE_INCOMING=1`. Nothing else changes.
+`accounting@solrisestores.com` is configured with `SL_ENABLE_INCOMING=1`
+(section 2.1); its INBOX held 620 unseen messages at setup. The shared `info@`
+mailbox still keeps incoming off; use a dedicated mailbox rather than pointing
+sync at it.
 
 ## 5. Operational notes
 
@@ -131,8 +157,9 @@ If you want it, use a dedicated mailbox (e.g. `support@`) and set
   this was written, but it is short-lived - renew it on the mail host, or
   outbound mail will start failing closed.
 * The sender is the mailbox itself (`always_use_account_email_id_as_sender`), so
-  the address on every ERP mail is `support@solrisestores.com` regardless of which
-  user triggered it.
+  the address on every ERP mail is the account's address regardless of which user
+  triggered it. The site-wide default outgoing account is still `Solrise Support`
+  (`info@`); `Solrise Accounting` is a second outgoing account and is not default.
 * Store managers' user logins use `@stores.invalid` placeholder addresses
   (`docs/18` section 5), so nothing can be *delivered* to them. Outgoing mail to
   the Support Manager works; per-manager mail needs real addresses in the store
