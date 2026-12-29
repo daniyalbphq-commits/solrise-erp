@@ -34,37 +34,7 @@
     "parent": "Solrise CRM Pipeline",
     "parentfield": "roles",
     "parenttype": "Report",
-    "role": "Support Manager"
-   },
-   {
-    "parent": "Solrise CRM Pipeline",
-    "parentfield": "roles",
-    "parenttype": "Report",
-    "role": "Support Agent"
-   },
-   {
-    "parent": "Solrise CRM Pipeline",
-    "parentfield": "roles",
-    "parenttype": "Report",
-    "role": "CRM Manager"
-   },
-   {
-    "parent": "Solrise CRM Pipeline",
-    "parentfield": "roles",
-    "parenttype": "Report",
-    "role": "CRM User"
-   },
-   {
-    "parent": "Solrise CRM Pipeline",
-    "parentfield": "roles",
-    "parenttype": "Report",
-    "role": "HR Manager"
-   },
-   {
-    "parent": "Solrise CRM Pipeline",
-    "parentfield": "roles",
-    "parenttype": "Report",
-    "role": "Finance Approver"
+    "role": "Solrise Admin"
    }
   ],
   "snapshot_report": 0,
@@ -111,31 +81,7 @@
     "parent": "Solrise Ticket SLA",
     "parentfield": "roles",
     "parenttype": "Report",
-    "role": "Support Agent"
-   },
-   {
-    "parent": "Solrise Ticket SLA",
-    "parentfield": "roles",
-    "parenttype": "Report",
-    "role": "CRM Manager"
-   },
-   {
-    "parent": "Solrise Ticket SLA",
-    "parentfield": "roles",
-    "parenttype": "Report",
-    "role": "CRM User"
-   },
-   {
-    "parent": "Solrise Ticket SLA",
-    "parentfield": "roles",
-    "parenttype": "Report",
-    "role": "HR Manager"
-   },
-   {
-    "parent": "Solrise Ticket SLA",
-    "parentfield": "roles",
-    "parenttype": "Report",
-    "role": "Finance Approver"
+    "role": "Solrise Admin"
    }
   ],
   "snapshot_report": 0,
@@ -182,31 +128,7 @@
     "parent": "Solrise Agent Performance",
     "parentfield": "roles",
     "parenttype": "Report",
-    "role": "Support Agent"
-   },
-   {
-    "parent": "Solrise Agent Performance",
-    "parentfield": "roles",
-    "parenttype": "Report",
-    "role": "CRM Manager"
-   },
-   {
-    "parent": "Solrise Agent Performance",
-    "parentfield": "roles",
-    "parenttype": "Report",
-    "role": "CRM User"
-   },
-   {
-    "parent": "Solrise Agent Performance",
-    "parentfield": "roles",
-    "parenttype": "Report",
-    "role": "HR Manager"
-   },
-   {
-    "parent": "Solrise Agent Performance",
-    "parentfield": "roles",
-    "parenttype": "Report",
-    "role": "Finance Approver"
+    "role": "Solrise Admin"
    }
   ],
   "snapshot_report": 0,
@@ -253,31 +175,7 @@
     "parent": "Solrise Workload",
     "parentfield": "roles",
     "parenttype": "Report",
-    "role": "Support Agent"
-   },
-   {
-    "parent": "Solrise Workload",
-    "parentfield": "roles",
-    "parenttype": "Report",
-    "role": "CRM Manager"
-   },
-   {
-    "parent": "Solrise Workload",
-    "parentfield": "roles",
-    "parenttype": "Report",
-    "role": "CRM User"
-   },
-   {
-    "parent": "Solrise Workload",
-    "parentfield": "roles",
-    "parenttype": "Report",
-    "role": "HR Manager"
-   },
-   {
-    "parent": "Solrise Workload",
-    "parentfield": "roles",
-    "parenttype": "Report",
-    "role": "Finance Approver"
+    "role": "Solrise Admin"
    }
   ],
   "snapshot_report": 0,
@@ -318,37 +216,13 @@
     "parent": "Solrise HR Headcount",
     "parentfield": "roles",
     "parenttype": "Report",
-    "role": "Support Manager"
-   },
-   {
-    "parent": "Solrise HR Headcount",
-    "parentfield": "roles",
-    "parenttype": "Report",
-    "role": "Support Agent"
-   },
-   {
-    "parent": "Solrise HR Headcount",
-    "parentfield": "roles",
-    "parenttype": "Report",
-    "role": "CRM Manager"
-   },
-   {
-    "parent": "Solrise HR Headcount",
-    "parentfield": "roles",
-    "parenttype": "Report",
-    "role": "CRM User"
-   },
-   {
-    "parent": "Solrise HR Headcount",
-    "parentfield": "roles",
-    "parenttype": "Report",
     "role": "HR Manager"
    },
    {
     "parent": "Solrise HR Headcount",
     "parentfield": "roles",
     "parenttype": "Report",
-    "role": "Finance Approver"
+    "role": "Solrise Admin"
    }
   ],
   "snapshot_report": 0,
@@ -389,25 +263,7 @@
     "parent": "Solrise Approval Backlog",
     "parentfield": "roles",
     "parenttype": "Report",
-    "role": "Support Manager"
-   },
-   {
-    "parent": "Solrise Approval Backlog",
-    "parentfield": "roles",
-    "parenttype": "Report",
-    "role": "Support Agent"
-   },
-   {
-    "parent": "Solrise Approval Backlog",
-    "parentfield": "roles",
-    "parenttype": "Report",
-    "role": "CRM Manager"
-   },
-   {
-    "parent": "Solrise Approval Backlog",
-    "parentfield": "roles",
-    "parenttype": "Report",
-    "role": "CRM User"
+    "role": "Accounts Manager"
    },
    {
     "parent": "Solrise Approval Backlog",
@@ -419,7 +275,7 @@
     "parent": "Solrise Approval Backlog",
     "parentfield": "roles",
     "parenttype": "Report",
-    "role": "Finance Approver"
+    "role": "Solrise Admin"
    }
   ],
   "snapshot_report": 0,
@@ -460,37 +316,7 @@
     "parent": "Solrise Assistant Usage",
     "parentfield": "roles",
     "parenttype": "Report",
-    "role": "Support Manager"
-   },
-   {
-    "parent": "Solrise Assistant Usage",
-    "parentfield": "roles",
-    "parenttype": "Report",
-    "role": "Support Agent"
-   },
-   {
-    "parent": "Solrise Assistant Usage",
-    "parentfield": "roles",
-    "parenttype": "Report",
-    "role": "CRM Manager"
-   },
-   {
-    "parent": "Solrise Assistant Usage",
-    "parentfield": "roles",
-    "parenttype": "Report",
-    "role": "CRM User"
-   },
-   {
-    "parent": "Solrise Assistant Usage",
-    "parentfield": "roles",
-    "parenttype": "Report",
-    "role": "HR Manager"
-   },
-   {
-    "parent": "Solrise Assistant Usage",
-    "parentfield": "roles",
-    "parenttype": "Report",
-    "role": "Finance Approver"
+    "role": "Solrise Admin"
    }
   ],
   "snapshot_report": 0,
@@ -531,37 +357,7 @@
     "parent": "Solrise Message Delivery",
     "parentfield": "roles",
     "parenttype": "Report",
-    "role": "Support Manager"
-   },
-   {
-    "parent": "Solrise Message Delivery",
-    "parentfield": "roles",
-    "parenttype": "Report",
-    "role": "Support Agent"
-   },
-   {
-    "parent": "Solrise Message Delivery",
-    "parentfield": "roles",
-    "parenttype": "Report",
-    "role": "CRM Manager"
-   },
-   {
-    "parent": "Solrise Message Delivery",
-    "parentfield": "roles",
-    "parenttype": "Report",
-    "role": "CRM User"
-   },
-   {
-    "parent": "Solrise Message Delivery",
-    "parentfield": "roles",
-    "parenttype": "Report",
-    "role": "HR Manager"
-   },
-   {
-    "parent": "Solrise Message Delivery",
-    "parentfield": "roles",
-    "parenttype": "Report",
-    "role": "Finance Approver"
+    "role": "Solrise Admin"
    }
   ],
   "snapshot_report": 0,
@@ -602,37 +398,7 @@
     "parent": "Solrise Audit Trail",
     "parentfield": "roles",
     "parenttype": "Report",
-    "role": "Support Manager"
-   },
-   {
-    "parent": "Solrise Audit Trail",
-    "parentfield": "roles",
-    "parenttype": "Report",
-    "role": "Support Agent"
-   },
-   {
-    "parent": "Solrise Audit Trail",
-    "parentfield": "roles",
-    "parenttype": "Report",
-    "role": "CRM Manager"
-   },
-   {
-    "parent": "Solrise Audit Trail",
-    "parentfield": "roles",
-    "parenttype": "Report",
-    "role": "CRM User"
-   },
-   {
-    "parent": "Solrise Audit Trail",
-    "parentfield": "roles",
-    "parenttype": "Report",
-    "role": "HR Manager"
-   },
-   {
-    "parent": "Solrise Audit Trail",
-    "parentfield": "roles",
-    "parenttype": "Report",
-    "role": "Finance Approver"
+    "role": "Solrise Admin"
    }
   ],
   "snapshot_report": 0,

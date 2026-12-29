@@ -6,7 +6,7 @@ The menu is the cheapest part of the flow and the one that removes most ambiguit
 clicking "Tickets" is not a sentence a model has to interpret. It is therefore
 built from *permissions* - a module is offered when the user may actually read or
 create one of the DocTypes it addresses - never from a role list, so a Customer
-never sees Approvals and a Support Agent never sees HR (docs/12 section 7.6).
+never sees Approvals and a Support Manager never sees HR (docs/12 section 7.6).
 
 The module catalogue itself lives in ``chat/registry.py``; this file only decides
 which entries survive and how their DocTypes are resolved against Solrise Settings.

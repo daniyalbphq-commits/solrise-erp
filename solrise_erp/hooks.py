@@ -86,17 +86,6 @@ boot_session = "solrise_erp.boot.boot_session"
 # `"start"` would resolve to the route `t` (frappe/website/utils.py).
 role_home_page = {"Customer": ["start"]}
 
-# --- row-level permissions -------------------------------------------------------
-# Row filters narrow the list views; has_permission closes the direct-link path for
-# a Support Agent on somebody else's Issue (docs/11 sections 3.1, 4 and 10).
-permission_query_conditions = {
-    "Issue": "solrise_erp.permissions.issue_query_conditions",
-    "Leave Application": "solrise_erp.permissions.leave_application_query_conditions",
-    "Expense Claim": "solrise_erp.permissions.expense_claim_query_conditions",
-}
-has_permission = {
-    "Issue": "solrise_erp.permissions.issue_has_permission",
-}
 
 # --- assistant -------------------------------------------------------------------
 # Two-key gate: a tool must exist in solrise_erp.assistant.tools.TOOL_REGISTRY *and*
@@ -130,14 +119,10 @@ scheduler_events = {
 # The filters are deliberately tight - an unfiltered "Role" would export every
 # role the platform ships.
 SOLRISE_ROLES = [
-    "Support Agent",
-    "Support Manager",
-    "CRM User",
-    "CRM Manager",
-    "Finance Approver",
-    "Solrise Admin",
-    "Department Head",
     "Solrise Super Admin",
+    "Solrise Admin",
+    "Support Manager",
+    "Shift Manager",
 ]
 
 fixtures = [

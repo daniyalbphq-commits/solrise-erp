@@ -110,7 +110,7 @@ UTILITY_CATEGORIES = (
 	"Other",
 )
 
-WORKSPACE_ROLES = ("Solrise Admin", "Solrise Super Admin", "Support Manager")
+WORKSPACE_ROLES = ("Solrise Admin", "Solrise Super Admin", "Accounts Manager")
 
 SHORTCUTS = (
 	{"type": "DocType", "label": "Vendor", "link_to": VENDOR_DOCTYPE, "doc_view": "List", "color": "Blue"},

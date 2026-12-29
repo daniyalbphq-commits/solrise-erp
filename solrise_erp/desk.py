@@ -2,14 +2,10 @@
 
 """The Desk surface a maintenance manager lands on (docs/19).
 
-Two things have to be true before "the manager sees the reports" means anything.
-
 **The reports must be routed to somebody.** The shipped Assignment Rule names
-`Administrator` alone, so a maintainer holding only the Support Agent role sees an
-empty list: `permissions.issue_query_conditions` narrows that role to tickets they
-own or are assigned, and nothing was ever assigned to them. Support *Manager* is in
-`ISSUE_UNRESTRICTED_ROLES` and sees everything, but relying on that is relying on
-every maintainer being given the manager role.
+`Administrator` alone, so nobody sees the work. `support_users()` resolves the
+people holding `Support Manager`, and the rule round-robins a new Issue across
+them.
 
 **There must be somewhere obvious to look.** ERPNext ships a `Support` workspace, so
 nobody is locked out, but it is generic and upstream re-syncs it on every migrate.
@@ -45,11 +41,11 @@ NOTIFY_CONDITION = "not doc.solrise_department"
 
 
 #: Role holders who should be in the assignment rotation.
-SUPPORT_ROLES = ("Support Manager", "Support Agent")
+SUPPORT_ROLES = ("Support Manager",)
 
 #: Who may see the workspace. Left as roles rather than public because a
 #: maintainer's landing page is not the accountant's business.
-WORKSPACE_ROLES = ("Support Manager", "Support Agent", "Solrise Admin", "Solrise Super Admin")
+WORKSPACE_ROLES = ("Support Manager", "Shift Manager", "Solrise Admin", "Solrise Super Admin")
 
 # `type` and `link_to` follow ERPNext's `Workspace Shortcut`; the URL shortcut is
 # what makes the store reports one click away rather than a filter to be rebuilt.

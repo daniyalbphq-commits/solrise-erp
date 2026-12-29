@@ -290,6 +290,7 @@ def apply_all():
 		"department_routing": None,
 		"notification_scope": None,
 		"maintenance_workspace": None,
+		"stores_workspace": None,
 		"vendor_categories": [],
 		"vendor_customer_field": None,
 		"vendor_workspace": None,
@@ -350,6 +351,15 @@ def apply_all():
 		summary["vendor_workspace"] = vendor_summary.get("workspace")
 	except Exception:
 		_log_error("Solrise install: vendor management")
+
+	try:
+		# The store list as its own sidebar entry, beside `Solrise Vendors` (docs/18).
+		from solrise_erp import stores
+
+		stores_summary = stores.ensure_all()
+		summary["stores_workspace"] = stores_summary.get("workspace")
+	except Exception:
+		_log_error("Solrise install: stores workspace")
 
 	frappe.logger().info("install: apply_all %s", summary)
 	return summary

@@ -97,6 +97,20 @@
 			"submit": 0
 		},
 		{
+			"role": "Accounts Manager",
+			"read": 1,
+			"write": 1,
+			"create": 1,
+			"delete": 1,
+			"report": 1,
+			"export": 1,
+			"import": 0,
+			"print": 0,
+			"email": 0,
+			"share": 0,
+			"submit": 0
+		},
+		{
 			"role": "System Manager",
 			"read": 1,
 			"write": 1,

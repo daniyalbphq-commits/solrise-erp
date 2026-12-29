@@ -89,13 +89,13 @@
 			"submit": 0
 		},
 		{
-			"role": "Support Manager",
+			"role": "Accounts Manager",
 			"read": 1,
-			"write": 0,
-			"create": 0,
-			"delete": 0,
+			"write": 1,
+			"create": 1,
+			"delete": 1,
 			"report": 1,
-			"export": 0,
+			"export": 1,
 			"import": 0,
 			"print": 0,
 			"email": 0,
