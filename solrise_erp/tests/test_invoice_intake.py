@@ -171,6 +171,20 @@ class TestExtract(unittest.TestCase):
 		self.assertEqual(fields["due_date"], "2027-01-15")
 		self.assertEqual(fields["amount"], 50.0)
 
+	def test_content_file_name_prefixes_hash(self):
+		self.assertEqual(
+			extract.content_file_name("BLOP25A1.pdf", "abcdef0123456789"),
+			"abcdef012345-BLOP25A1.pdf",
+		)
+		self.assertEqual(
+			extract.content_file_name("", "abcdef0123456789"),
+			"abcdef012345-attachment",
+		)
+		self.assertEqual(
+			extract.content_file_name("invoice", "abcdef0123456789"),
+			"abcdef012345-invoice",
+		)
+
 	def test_is_pdf_and_image(self):
 		self.assertTrue(extract.is_pdf(b"%PDF-1.4 ...", "scan.pdf"))
 		self.assertFalse(extract.is_pdf(b"hello", "notes.txt"))

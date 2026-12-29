@@ -163,6 +163,126 @@ def _existing_intake(sha):
 		return None
 
 
+def _find_attached_intake_file(intake_name):
+	"""The File attached to an intake row, including cloud_storage associations."""
+	try:
+		name = frappe.db.get_value(
+			"File",
+			{"attached_to_doctype": INTAKE_DOCTYPE, "attached_to_name": intake_name},
+			"name",
+		)
+		if name and frappe.db.exists("File", name):
+			return name
+	except Exception:
+		pass
+	try:
+		parent = frappe.db.get_value(
+			"File Association",
+			{
+				"link_doctype": INTAKE_DOCTYPE,
+				"link_name": intake_name,
+				"parenttype": "File",
+			},
+			"parent",
+		)
+		if parent and frappe.db.exists("File", parent):
+			return parent
+	except Exception:
+		pass
+	return None
+
+
+def _surviving_file(intake_doc, file_doc=None):
+	name = _find_attached_intake_file(intake_doc.name)
+	if name:
+		return frappe.get_doc("File", name)
+	if file_doc is not None and frappe.db.exists("File", file_doc.name):
+		return frappe.get_doc("File", file_doc.name)
+	return None
+
+
+def _insert_intake_file(intake_doc, file_name, content):
+	"""Create the intake's private File without tripping cloud_storage dedupe.
+
+	cloud_storage deduplicates by content hash: it associates an existing File
+	with the new document and deletes the File doc we just inserted, so a stored
+	``file_doc.name`` can vanish immediately. When the bytes already exist, we
+	copy the existing File record (same file_url, no new S3 object) attached to
+	the intake row and leave the original attachment untouched. New bytes get a
+	content-hash-prefixed name so same-named, different-content invoices are not
+	merged as versions.
+	"""
+	from frappe.core.doctype.file.utils import get_content_hash
+
+	content_hash = get_content_hash(content)
+	existing_rows = frappe.get_all(
+		"File",
+		filters={"content_hash": content_hash, "is_private": 1, "is_folder": 0},
+		fields=["name"],
+		order_by="creation asc",
+		limit_page_length=1,
+	)
+	if existing_rows:
+		try:
+			existing = frappe.get_doc("File", existing_rows[0]["name"])
+			if existing.file_url:
+				copy = frappe.copy_doc(existing)
+				copy.update(
+					{
+						"file_name": file_name,
+						"file_url": existing.file_url,
+						"attached_to_doctype": INTAKE_DOCTYPE,
+						"attached_to_name": intake_doc.name,
+						"attached_to_field": None,
+						"is_private": 1,
+						"folder": None,
+						"content_hash": content_hash,
+					}
+				)
+				for child_field in ("file_association", "versions"):
+					if copy.meta.has_field(child_field):
+						copy.set(child_field, [])
+				copy.flags.copy_from_existing_file = True
+				copy.flags.associating_files = True
+				copy.flags.cloud_storage = True
+				copy.insert(ignore_permissions=True)
+				if frappe.db.exists("File", copy.name):
+					return copy
+		except Exception:
+			_log_error("Solrise intake: copy existing file")
+
+	file_doc = frappe.get_doc(
+		{
+			"doctype": "File",
+			"file_name": file_name,
+			"attached_to_doctype": INTAKE_DOCTYPE,
+			"attached_to_name": intake_doc.name,
+			"is_private": 1,
+			"content": content,
+		}
+	)
+	file_doc.insert(ignore_permissions=True)
+	if frappe.db.exists("File", file_doc.name):
+		return file_doc
+	surviving = _surviving_file(intake_doc, file_doc)
+	if surviving and frappe.db.exists("File", surviving.name):
+		return surviving
+	raise RuntimeError(
+		"Stored file disappeared after upload for intake {0}".format(intake_doc.name)
+	)
+
+
+def _file_doc_for_intake(doc):
+	if doc.file and frappe.db.exists("File", doc.file):
+		return frappe.get_doc("File", doc.file)
+	name = _find_attached_intake_file(doc.name)
+	if name:
+		frappe.db.set_value(INTAKE_DOCTYPE, doc.name, "file", name, update_modified=False)
+		doc.file = name
+		return frappe.get_doc("File", name)
+	return None
+
+
 def _create_intake(message, attachment, sha, email_account):
 	source = _source_payload(message)
 	doc = frappe.get_doc(
@@ -181,18 +301,9 @@ def _create_intake(message, attachment, sha, email_account):
 	doc.append("sources", source)
 	doc.insert(ignore_permissions=True)
 
-	file_name = _clip(attachment.get("filename"), 140) or "attachment-{0}".format(sha[:8])
-	file_doc = frappe.get_doc(
-		{
-			"doctype": "File",
-			"file_name": file_name,
-			"attached_to_doctype": INTAKE_DOCTYPE,
-			"attached_to_name": doc.name,
-			"is_private": 1,
-			"content": attachment.get("content") or b"",
-		}
-	)
-	file_doc.insert(ignore_permissions=True)
+	content = attachment.get("content") or b""
+	file_name = extract.content_file_name(attachment.get("filename"), sha)
+	file_doc = _insert_intake_file(doc, file_name, content)
 	doc.db_set("file", file_doc.name, update_modified=False)
 	return doc
 
@@ -871,11 +982,11 @@ def process_intake_row(name):
 	if doc.invoice and frappe.db.exists(INVOICE_DOCTYPE, doc.invoice):
 		return {"status": doc.status or "Processed", "invoice": doc.invoice}
 
-	if not doc.file:
+	file_doc = _file_doc_for_intake(doc)
+	if not file_doc:
 		return _finish_review(doc, "Attachment file is missing", {"error": "missing file"})
 
 	try:
-		file_doc = frappe.get_doc("File", doc.file)
 		content = file_doc.get_content()
 		if isinstance(content, str):
 			content = content.encode("utf-8", "ignore")

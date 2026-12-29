@@ -201,6 +201,21 @@ def due_date_from_terms(invoice_date, terms):
     return (base + datetime.timedelta(days=days)).isoformat()
 
 
+def content_file_name(filename, sha):
+    """A stored File name unique to the content: `<sha12>-<original>`.
+
+    The cloud_storage app versions a File whenever a new upload uses the same
+    file_name, even with different bytes. Prefixing the content hash keeps two
+    different invoices that are both called ``BLOP25A1.pdf`` separate while the
+    original name stays visible.
+    """
+    original = os.path.basename(str(filename or "")).strip() or "attachment"
+    stem, extension = os.path.splitext(original)
+    stem = (stem or "attachment")[:100]
+    extension = extension[:16]
+    return "{0}-{1}{2}".format(str(sha or "")[:12], stem, extension)
+
+
 def parse_fields(text):
     """The structured fields we read from an invoice's text."""
     return {
