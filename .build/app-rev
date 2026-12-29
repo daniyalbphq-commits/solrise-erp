@@ -16,7 +16,15 @@
 # some other process rewrites underneath it.
 #
 #   branch                                     commit
-solrise_erp-app                                e41487a2ea542ac1ffa4177c1f64ef6a55d23ca7
+solrise_erp-app                                b00e37e58e984eac61fe1a7e80d3ad9dcbb174ff
+
+# 2026-12-30  Drop the default `All` read row from the vendor-layer DocTypes
+#             (Vendor, Vendor Category, Utility Provider, Utility Provider
+#             Category, Vendor Invoice, Store Vendor, Store Utility Provider).
+#             The role matrix already grants them to Accounts Manager,
+#             Solrise Admin and System Manager; the leftover default let every
+#             user (including portal store managers) read them through the API.
+#
 
 # 2026-12-30  Stores workspace in the sidebar, and the company role catalogue.
 #             `solrise_erp.stores.ensure_stores_workspace()` adds a `Stores`
