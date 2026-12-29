@@ -47,6 +47,19 @@ SETTINGS_DEFAULTS = [
 	("chat_log_retention_days", 90),
 	("audit_log_retention_days", 180),
 	("message_log_retention_days", 180),
+	# Invoice intake (docs/22). `intake_email_account` is a Link and stays blank
+	# until an operator chooses one; the job falls back to 'Solrise Accounting'.
+	("enable_invoice_intake", 0),
+	("intake_folder", "INBOX"),
+	("intake_lookback_days", 7),
+	("intake_max_messages_per_run", 50),
+	("intake_max_process_per_run", 50),
+	("intake_ocr_engine", "Auto"),
+	("intake_min_confidence", 0.75),
+	("intake_process_immediately", 1),
+	("enable_invoice_deadlines", 1),
+	("invoice_deadline_days", 5),
+	("invoice_deadline_assignee", "hr@solrisestores.com"),
 ]
 
 # The curated knowledge base ships with one answer so the assistant has a

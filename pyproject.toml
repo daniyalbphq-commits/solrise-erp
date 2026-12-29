@@ -5,7 +5,13 @@ description = "Solrise ERP — white labeling, RBAC, notifications, reporting, t
 authors = [{ name = "Solrise", email = "daniyalbphq@gmail.com" }]
 readme = "README.md"
 dynamic = ["version"]
-dependencies = []
+dependencies = [
+    "pytesseract>=0.3.10",
+    "pdfplumber>=0.11.0",
+    "pypdf>=5.0.0",
+    "Pillow>=10.0.0",
+    "pdf2image>=1.17.0",
+]
 
 [build-system]
 requires = ["flit_core >=3.4,<4"]

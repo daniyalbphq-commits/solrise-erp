@@ -1,0 +1,112 @@
+{
+	"autoname": "hash",
+	"creation": "2026-12-30 00:00:00.000000",
+	"doctype": "DocType",
+	"engine": "InnoDB",
+	"field_order": [
+		"email_account",
+		"folder",
+		"uidvalidity",
+		"last_uid",
+		"last_run",
+		"last_error"
+	],
+	"fields": [
+		{
+			"fieldname": "email_account",
+			"fieldtype": "Link",
+			"in_list_view": 1,
+			"label": "Email Account",
+			"options": "Email Account",
+			"reqd": 1
+		},
+		{
+			"default": "INBOX",
+			"fieldname": "folder",
+			"fieldtype": "Data",
+			"in_list_view": 1,
+			"label": "Folder",
+			"reqd": 1
+		},
+		{
+			"description": "IMAP UIDVALIDITY of the folder; a change resets last_uid.",
+			"fieldname": "uidvalidity",
+			"fieldtype": "Data",
+			"label": "UIDVALIDITY"
+		},
+		{
+			"default": "0",
+			"description": "Highest UID fully processed. The next run searches UID last_uid+1:*.",
+			"fieldname": "last_uid",
+			"fieldtype": "Int",
+			"in_list_view": 1,
+			"label": "Last UID"
+		},
+		{
+			"fieldname": "last_run",
+			"fieldtype": "Datetime",
+			"in_list_view": 1,
+			"label": "Last Run"
+		},
+		{
+			"fieldname": "last_error",
+			"fieldtype": "Small Text",
+			"label": "Last Error"
+		}
+	],
+	"index_web_pages_for_search": 0,
+	"links": [],
+	"modified": "2026-12-30 00:00:00.000000",
+	"modified_by": "Administrator",
+	"module": "Solrise ERP",
+	"name": "Mail Intake Cursor",
+	"naming_rule": "Random",
+	"owner": "Administrator",
+	"permissions": [
+		{
+			"role": "Accounts Manager",
+			"read": 1,
+			"write": 1,
+			"create": 1,
+			"delete": 1,
+			"report": 1,
+			"export": 1,
+			"import": 0,
+			"print": 0,
+			"email": 0,
+			"share": 0,
+			"submit": 0
+		},
+		{
+			"role": "Solrise Admin",
+			"read": 1,
+			"write": 1,
+			"create": 1,
+			"delete": 1,
+			"report": 1,
+			"export": 1,
+			"import": 0,
+			"print": 0,
+			"email": 0,
+			"share": 0,
+			"submit": 0
+		},
+		{
+			"role": "System Manager",
+			"read": 1,
+			"write": 1,
+			"create": 1,
+			"delete": 1,
+			"report": 1,
+			"export": 1,
+			"import": 1,
+			"print": 0,
+			"email": 0,
+			"share": 0,
+			"submit": 0
+		}
+	],
+	"sort_field": "modified",
+	"sort_order": "DESC",
+	"track_changes": 0
+}

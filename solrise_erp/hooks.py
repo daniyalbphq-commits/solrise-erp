@@ -113,14 +113,19 @@ assistant_allowed_methods = [
 # --- scheduled work --------------------------------------------------------------
 # Run by the `scheduler` container. Every job is idempotent and cooldown-guarded.
 scheduler_events = {
-    "cron": {
-        "*/15 * * * *": ["solrise_erp.tasks.check_sla_breaches"],
-        "0 * * * *": ["solrise_erp.tasks.escalate_stale_tickets"],
-    },
-    "daily": [
-        "solrise_erp.tasks.send_support_digest",
-        "solrise_erp.tasks.purge_old_logs",
-    ],
+	"cron": {
+		"*/15 * * * *": ["solrise_erp.tasks.check_sla_breaches"],
+		"0 * * * *": ["solrise_erp.tasks.escalate_stale_tickets"],
+		# Invoice intake (docs/22): two pulls and two processing runs a day, then a
+		# daily deadline check that flags due invoices and raises an Issue.
+		"0 8,20 * * *": ["solrise_erp.invoice_intake.processor.pull_invoice_mail"],
+		"0 9,21 * * *": ["solrise_erp.invoice_intake.processor.process_invoice_intake"],
+		"0 7 * * *": ["solrise_erp.invoice_intake.deadlines.check_invoice_deadlines"],
+	},
+	"daily": [
+		"solrise_erp.tasks.send_support_digest",
+		"solrise_erp.tasks.purge_old_logs",
+	],
 }
 
 # --- fixtures --------------------------------------------------------------------

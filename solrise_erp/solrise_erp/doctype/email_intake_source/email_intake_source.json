@@ -1,0 +1,93 @@
+{
+	"creation": "2026-12-30 00:00:00.000000",
+	"doctype": "DocType",
+	"editable_grid": 1,
+	"engine": "InnoDB",
+	"field_order": [
+		"message_id",
+		"sender",
+		"subject",
+		"received_on"
+	],
+	"fields": [
+		{
+			"fieldname": "message_id",
+			"fieldtype": "Data",
+			"in_list_view": 1,
+			"label": "Message ID"
+		},
+		{
+			"fieldname": "sender",
+			"fieldtype": "Data",
+			"in_list_view": 1,
+			"label": "Sender"
+		},
+		{
+			"fieldname": "subject",
+			"fieldtype": "Data",
+			"in_list_view": 1,
+			"label": "Subject"
+		},
+		{
+			"fieldname": "received_on",
+			"fieldtype": "Datetime",
+			"in_list_view": 1,
+			"label": "Received On"
+		}
+	],
+	"index_web_pages_for_search": 0,
+	"istable": 1,
+	"links": [],
+	"modified": "2026-12-30 00:00:00.000000",
+	"modified_by": "Administrator",
+	"module": "Solrise ERP",
+	"name": "Email Intake Source",
+	"owner": "Administrator",
+	"permissions": [
+		{
+			"role": "Solrise Admin",
+			"read": 1,
+			"write": 1,
+			"create": 1,
+			"delete": 1,
+			"report": 1,
+			"export": 1,
+			"import": 0,
+			"print": 0,
+			"email": 0,
+			"share": 0,
+			"submit": 0
+		},
+		{
+			"role": "Accounts Manager",
+			"read": 1,
+			"write": 1,
+			"create": 1,
+			"delete": 1,
+			"report": 1,
+			"export": 1,
+			"import": 0,
+			"print": 0,
+			"email": 0,
+			"share": 0,
+			"submit": 0
+		},
+		{
+			"role": "System Manager",
+			"read": 1,
+			"write": 1,
+			"create": 1,
+			"delete": 1,
+			"report": 1,
+			"export": 1,
+			"import": 1,
+			"print": 0,
+			"email": 0,
+			"share": 0,
+			"submit": 0
+		}
+	],
+	"sort_field": "modified",
+	"sort_order": "DESC",
+	"track_changes": 0
+}

@@ -8,8 +8,11 @@
 		"vendor",
 		"store",
 		"invoice_date",
+		"due_date",
 		"amount",
 		"receipt",
+		"deadline_flagged",
+		"deadline_issue",
 		"notes"
 	],
 	"fields": [
@@ -40,12 +43,18 @@
 			"reqd": 1
 		},
 		{
-			"default": "Today",
 			"fieldname": "invoice_date",
 			"fieldtype": "Date",
 			"in_list_view": 1,
 			"label": "Date",
 			"reqd": 1
+		},
+		{
+			"description": "Printed due date, or derived from the vendor/store terms. The deadline check flags invoices due within the configured window.",
+			"fieldname": "due_date",
+			"fieldtype": "Date",
+			"in_list_view": 1,
+			"label": "Due Date"
 		},
 		{
 			"fieldname": "amount",
@@ -58,6 +67,21 @@
 			"fieldname": "receipt",
 			"fieldtype": "Attach",
 			"label": "Receipt / Invoice"
+		},
+		{
+			"default": "0",
+			"description": "Set when the deadline check has raised an Issue for this invoice. Prevents a second issue.",
+			"fieldname": "deadline_flagged",
+			"fieldtype": "Check",
+			"label": "Deadline Flagged",
+			"read_only": 1
+		},
+		{
+			"fieldname": "deadline_issue",
+			"fieldtype": "Link",
+			"label": "Deadline Issue",
+			"options": "Issue",
+			"read_only": 1
 		},
 		{
 			"fieldname": "notes",

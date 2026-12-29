@@ -1,0 +1,250 @@
+{
+	"autoname": "hash",
+	"creation": "2026-12-30 00:00:00.000000",
+	"doctype": "DocType",
+	"engine": "InnoDB",
+	"field_order": [
+		"sha256",
+		"status",
+		"confidence",
+		"column_break_meta",
+		"attachment_name",
+		"file",
+		"invoice",
+		"store",
+		"vendor_type",
+		"vendor",
+		"processed_on",
+		"section_break_email",
+		"email_account",
+		"message_id",
+		"sender",
+		"subject",
+		"received_on",
+		"sources",
+		"section_break_amounts",
+		"invoice_date",
+		"due_date",
+		"amount",
+		"section_break_extraction",
+		"review_reason",
+		"extracted",
+		"extracted_text"
+	],
+	"fields": [
+		{
+			"description": "SHA-256 of the attachment bytes. The dedupe key: a file is stored once.",
+			"fieldname": "sha256",
+			"fieldtype": "Data",
+			"in_list_view": 0,
+			"label": "SHA-256",
+			"reqd": 1,
+			"unique": 1
+		},
+		{
+			"default": "Pending",
+			"fieldname": "status",
+			"fieldtype": "Select",
+			"in_list_view": 1,
+			"in_standard_filter": 1,
+			"label": "Status",
+			"options": "Pending\nProcessed\nNeeds Review\nIgnored\nError",
+			"reqd": 1
+		},
+		{
+			"fieldname": "confidence",
+			"fieldtype": "Float",
+			"in_list_view": 1,
+			"label": "Confidence",
+			"precision": "2"
+		},
+		{
+			"fieldname": "column_break_meta",
+			"fieldtype": "Column Break"
+		},
+		{
+			"fieldname": "attachment_name",
+			"fieldtype": "Data",
+			"in_list_view": 1,
+			"label": "Attachment Name"
+		},
+		{
+			"fieldname": "file",
+			"fieldtype": "Link",
+			"label": "Stored File",
+			"options": "File"
+		},
+		{
+			"fieldname": "invoice",
+			"fieldtype": "Link",
+			"in_list_view": 1,
+			"label": "Vendor Invoice",
+			"options": "Vendor Invoice"
+		},
+		{
+			"fieldname": "store",
+			"fieldtype": "Link",
+			"in_list_view": 1,
+			"in_standard_filter": 1,
+			"label": "Store",
+			"options": "Customer"
+		},
+		{
+			"fieldname": "vendor_type",
+			"fieldtype": "Select",
+			"label": "Vendor Type",
+			"options": "Vendor\nUtility Provider"
+		},
+		{
+			"fieldname": "vendor",
+			"fieldtype": "Dynamic Link",
+			"in_list_view": 1,
+			"label": "Vendor",
+			"options": "vendor_type"
+		},
+		{
+			"fieldname": "processed_on",
+			"fieldtype": "Datetime",
+			"label": "Processed On"
+		},
+		{
+			"fieldname": "section_break_email",
+			"fieldtype": "Section Break",
+			"label": "Source Email"
+		},
+		{
+			"fieldname": "email_account",
+			"fieldtype": "Link",
+			"label": "Email Account",
+			"options": "Email Account"
+		},
+		{
+			"fieldname": "message_id",
+			"fieldtype": "Data",
+			"label": "Message ID"
+		},
+		{
+			"fieldname": "sender",
+			"fieldtype": "Data",
+			"label": "Sender"
+		},
+		{
+			"fieldname": "subject",
+			"fieldtype": "Data",
+			"label": "Subject"
+		},
+		{
+			"fieldname": "received_on",
+			"fieldtype": "Datetime",
+			"label": "Received On"
+		},
+		{
+			"description": "Other emails that carried the same attachment bytes. They are recorded here instead of storing the file again.",
+			"fieldname": "sources",
+			"fieldtype": "Table",
+			"label": "All Source Emails",
+			"options": "Email Intake Source"
+		},
+		{
+			"fieldname": "section_break_amounts",
+			"fieldtype": "Section Break",
+			"label": "Extracted Values"
+		},
+		{
+			"fieldname": "invoice_date",
+			"fieldtype": "Date",
+			"label": "Invoice Date"
+		},
+		{
+			"description": "Printed due date, or derived from the vendor/store terms.",
+			"fieldname": "due_date",
+			"fieldtype": "Date",
+			"label": "Due Date"
+		},
+		{
+			"fieldname": "amount",
+			"fieldtype": "Currency",
+			"label": "Amount"
+		},
+		{
+			"fieldname": "section_break_extraction",
+			"fieldtype": "Section Break",
+			"label": "Extraction"
+		},
+		{
+			"fieldname": "review_reason",
+			"fieldtype": "Small Text",
+			"label": "Review Reason"
+		},
+		{
+			"fieldname": "extracted",
+			"fieldtype": "Code",
+			"label": "Extracted JSON",
+			"options": "JSON",
+			"read_only": 1
+		},
+		{
+			"description": "The text the extractor read from the attachment (capped at 50,000 characters).",
+			"fieldname": "extracted_text",
+			"fieldtype": "Long Text",
+			"label": "Extracted Text",
+			"read_only": 1
+		}
+	],
+	"index_web_pages_for_search": 0,
+	"links": [],
+	"modified": "2026-12-30 00:00:00.000000",
+	"modified_by": "Administrator",
+	"module": "Solrise ERP",
+	"name": "Email Attachment Intake",
+	"naming_rule": "Random",
+	"owner": "Administrator",
+	"permissions": [
+		{
+			"role": "Accounts Manager",
+			"read": 1,
+			"write": 1,
+			"create": 1,
+			"delete": 1,
+			"report": 1,
+			"export": 1,
+			"import": 0,
+			"print": 0,
+			"email": 0,
+			"share": 0,
+			"submit": 0
+		},
+		{
+			"role": "Solrise Admin",
+			"read": 1,
+			"write": 1,
+			"create": 1,
+			"delete": 1,
+			"report": 1,
+			"export": 1,
+			"import": 0,
+			"print": 0,
+			"email": 0,
+			"share": 0,
+			"submit": 0
+		},
+		{
+			"role": "System Manager",
+			"read": 1,
+			"write": 1,
+			"create": 1,
+			"delete": 1,
+			"report": 1,
+			"export": 1,
+			"import": 1,
+			"print": 0,
+			"email": 0,
+			"share": 0,
+			"submit": 0
+		}
+	],
+	"sort_field": "creation",
+	"sort_order": "DESC",
+	"title_field": "attachment_name",
+	"track_changes": 0
+}
