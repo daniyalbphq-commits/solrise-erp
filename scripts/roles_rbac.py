@@ -227,6 +227,10 @@ def _prepare_doctype(doctype):
 
     copied = 0
     for row in frappe.get_all("DocPerm", filters={"parent": doctype}, fields="*"):
+        # Only the catalogue roles are preserved: a retired role's shipped row
+        # would otherwise come back into Custom DocPerm on every re-run.
+        if row.role not in KEEP_ROLES:
+            continue
         key = (row.role, row.permlevel, row.if_owner)
         if key in existing:
             continue
