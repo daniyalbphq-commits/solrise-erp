@@ -143,13 +143,16 @@ deployment avoids (section 1).
 
 ```
 Vendor Invoice
-    vendor_type   -> "Vendor" or "Utility Provider"
-    vendor        -> Dynamic Link to that DocType
-    store         -> Link to Customer
-    invoice_date  -> Date
-    amount        -> Currency
-    receipt       -> Attach (image or PDF)
-    notes         -> Small Text
+    vendor_type       -> "Vendor" or "Utility Provider"
+    vendor            -> Dynamic Link to that DocType
+    store             -> Link to Customer
+    invoice_date      -> Date
+    due_date          -> Date (printed or derived from terms; used by docs/22)
+    amount            -> Currency
+    receipt           -> Attach (image or PDF)
+    deadline_flagged  -> Check (set by the deadline job)
+    deadline_issue    -> Link to Issue
+    notes             -> Small Text
 ```
 
 * The list is sorted by **date descending**; the standard New button creates one.

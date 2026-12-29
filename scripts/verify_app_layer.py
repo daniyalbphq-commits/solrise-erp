@@ -355,6 +355,75 @@ def check_vendors():
         )
 
 
+def check_invoice_intake():
+    """The accounting-mailbox invoice intake (docs/22).
+
+    Three DocTypes, the Settings fields and the two scheduler hooks. Tesseract
+    is a soft check: without it the image still works for digital PDFs and
+    scanned attachments wait in Needs Review.
+    """
+    print("invoice intake:")
+    for doctype in ("Email Attachment Intake", "Email Intake Source", "Mail Intake Cursor"):
+        check(f"DocType {doctype!r}", frappe.db.exists("DocType", doctype))
+
+    for fieldname in (
+        "enable_invoice_intake",
+        "intake_email_account",
+        "intake_folder",
+        "intake_lookback_days",
+        "intake_ocr_engine",
+        "intake_min_confidence",
+        "disable_invoice_deadlines",
+        "invoice_deadline_days",
+        "invoice_deadline_assignee",
+    ):
+        check(
+            f"Solrise Settings.{fieldname}",
+            field_exists("Solrise Settings", fieldname),
+        )
+
+    for doctype, fieldname in (
+        ("Email Attachment Intake", "due_date"),
+        ("Vendor Invoice", "due_date"),
+        ("Vendor Invoice", "deadline_flagged"),
+        ("Vendor Invoice", "deadline_issue"),
+    ):
+        check(f"{doctype}.{fieldname} field", field_exists(doctype, fieldname))
+
+    try:
+        events = frappe.get_hooks("scheduler_events") or {}
+    except Exception as exc:  # noqa: BLE001
+        events = {}
+        warn("scheduler_events readable", f"{type(exc).__name__}: {exc}")
+    cron = events.get("cron") or {}
+    jobs = []
+    for entries in cron.values():
+        if isinstance(entries, str):
+            jobs.append(entries)
+        elif isinstance(entries, (list, tuple)):
+            jobs.extend(entries)
+    for method in (
+        "solrise_erp.invoice_intake.processor.pull_invoice_mail",
+        "solrise_erp.invoice_intake.processor.process_invoice_intake",
+        "solrise_erp.invoice_intake.deadlines.check_invoice_deadlines",
+    ):
+        check(f"scheduler job {method.rsplit('.', 1)[-1]}", method in jobs)
+
+    try:
+        import shutil
+
+        have_tesseract = bool(shutil.which("tesseract"))
+    except Exception:  # noqa: BLE001
+        have_tesseract = False
+    if have_tesseract:
+        ok("OCR runtime", "tesseract present")
+    else:
+        warn(
+            "OCR runtime",
+            "tesseract not installed - scanned attachments wait in Needs Review",
+        )
+
+
 def main():
     frappe.init(site=SITE, sites_path=SITES_PATH)
     frappe.connect()
@@ -368,6 +437,7 @@ def main():
         check_configuration_artifacts()
         check_support_alerts()
         check_vendors()
+        check_invoice_intake()
     finally:
         frappe.destroy()
 

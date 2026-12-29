@@ -32,6 +32,12 @@ RUN dpkg -s libmagic1 >/dev/null 2>&1 || { \
       && rm -rf /var/lib/apt/lists/*; \
     }
 
+# OCR for vendor-invoice intake (docs/22): the Tesseract engine for scanned
+# pages and poppler's pdftoppm (used by pdf2image) to rasterise scanned PDFs.
+RUN apt-get update \
+      && apt-get install -y --no-install-recommends tesseract-ocr poppler-utils \
+      && rm -rf /var/lib/apt/lists/*
+
 COPY patch-cloud-storage.py /tmp/patch-cloud-storage.py
 
 RUN /home/frappe/frappe-bench/env/bin/python /tmp/patch-cloud-storage.py \
@@ -43,6 +49,11 @@ RUN /home/frappe/frappe-bench/env/bin/python /tmp/patch-cloud-storage.py \
 # libmagic1 is loadable, which is the one dependency pip cannot provide.
 RUN /home/frappe/frappe-bench/env/bin/python -c \
       "import boto3, magic; print('cloud_storage runtime dependencies: OK')"
+
+# The OCR packages are Python dependencies of the Solrise app (pyproject.toml);
+# assert they import on the image so a missing wheel fails here, not at 08:00.
+RUN /home/frappe/frappe-bench/env/bin/python -c \
+      "import pytesseract, pdfplumber, pypdf, PIL, pdf2image; print('invoice intake OCR dependencies: OK')"
 
 # The app's browser assets. `bench init` writes sites/apps.txt *before* apps.json
 # is fetched, so the app this image bakes in never appears in it - and `bench

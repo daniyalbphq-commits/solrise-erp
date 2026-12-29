@@ -95,6 +95,7 @@ Full walkthrough: [`docs/03-phase3-production-vps.md`](docs/03-phase3-production
 | [`docs/17-customer-portal.md`](docs/17-customer-portal.md) | **The customer portal: one-button screens for station staff, permissions, logout** |
 | [`docs/18-stores.md`](docs/18-stores.md) | **Store master data and the manager logins seeded from the store sheet** |
 | [`docs/19-email.md`](docs/19-email.md) | **Mail server: outgoing SMTP, the `use_ssl_for_outgoing` trap, incoming (off by default)** |
+| [`docs/22-invoice-mail-intake.md`](docs/22-invoice-mail-intake.md) | **Invoice intake: pull accounting mail twice daily, dedupe, OCR, create Vendor Invoices** |
 | [`infra/README.md`](infra/README.md) | **AWS deployment: Terraform (EC2 + RDS MariaDB) + Ansible configure/deploy, image built in CI** |
 | [`infra/PREREQUISITES.md`](infra/PREREQUISITES.md) | **Accounts, keys and credentials required before `terraform init` / Ansible** |
 
