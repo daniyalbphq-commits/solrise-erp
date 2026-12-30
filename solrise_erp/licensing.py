@@ -26,7 +26,13 @@ WORKSPACE = "Licensing"
 MODULE = "Solrise ERP"
 EXPIRING_DAYS = 30
 LICENSE_FIELD = "scanned_copy"
-WORKSPACE_ROLES = ("Solrise Admin", "Solrise Super Admin", "Accounts Manager", "HR Manager")
+WORKSPACE_ROLES = (
+	"System Manager",
+	"Solrise Admin",
+	"Solrise Super Admin",
+	"Accounts Manager",
+	"HR Manager",
+)
 
 
 def _log_error(title):
