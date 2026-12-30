@@ -16,7 +16,7 @@
 # some other process rewrites underneath it.
 #
 #   branch                                     commit
-solrise_erp-app                                0707213bdf243db0965a7a87e8211ef0075828c4
+solrise_erp-app                                efc451f047683dc0b0da8fc593aa2d11f63b29bb
 
 # 2026-12-30  Accounting-mailbox invoice intake (docs/22). Twice-daily IMAP
 #             pull (`pull_invoice_mail`) stores each attachment once by SHA-256
@@ -44,6 +44,12 @@ solrise_erp-app                                0707213bdf243db0965a7a87e8211ef00
 #             The reused-File copy carries the intake `file_association` so
 #             cloud_storage's after_insert does not merge it back into the
 #             original.
+#
+# 2026-12-30  Deadline alerts are deduplicated and distinguishable. The Issue
+#             subject now includes the amount, and `check_invoice_deadlines`
+#             reuses any Issue already linked to the invoice, matching the
+#             same subject, or naming the invoice in its description. Invoices
+#             without a due date are skipped.
 #
 
 # 2026-12-30  HR desk routing and HR Manager issue scope. The portal's HR desk

@@ -259,9 +259,15 @@ below after fixing the cause (e.g. linking the vendor to the store).
 1. Selects `Vendor Invoice` rows whose `due_date` is today plus
    `invoice_deadline_days` or earlier (overdue invoices are included) and whose
    `deadline_flagged` is still 0.
-2. Creates an `Issue` with the invoice details and a link back to the invoice,
-   sets `solrise_department = HR` (which keeps the maintenance support rotation
-   from re-assigning it), and sets a safe priority (`High` when available).
+2. Creates an `Issue` (once only) with the invoice details and a link back to
+   the invoice, sets `solrise_department = HR` (which keeps the maintenance
+   support rotation from re-assigning it), and sets a safe priority (`High`
+   when available). The subject carries the due date, vendor, store **and
+   amount**, so two different invoices for the same vendor/store/date stay
+   distinct. Before creating, the job reuses any Issue already linked to the
+   invoice, already carrying the same subject, or whose description names the
+   invoice - a second alert is skipped and the invoice is linked to the
+   existing one.
 3. Assigns the Issue to `invoice_deadline_assignee` (default
    `hr@solrisestores.com`) via `assign_to.add` with the assignment notification
    on, the same mechanism the customer portal uses. A missing/disabled user is
