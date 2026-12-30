@@ -370,6 +370,32 @@ def check_stores():
     )
 
 
+def check_licensing():
+    """Store License DocType, upload hook and workspace (docs/24)."""
+    print("store licensing:")
+    check("DocType Store License", frappe.db.exists("DocType", "Store License"))
+    for fieldname in (
+        "store",
+        "license_type",
+        "license_number",
+        "issue_date",
+        "expiry_date",
+        "status",
+        "scanned_copy",
+        "file_sha256",
+    ):
+        check(f"Store License.{fieldname} field", field_exists("Store License", fieldname))
+    try:
+        hooks = frappe.get_hooks("doctype_js") or {}
+    except Exception:
+        hooks = {}
+    check(
+        "Store License form script registered",
+        bool(hooks.get("Store License")),
+    )
+    check("Licensing workspace exists", frappe.db.exists("Workspace", "Licensing"))
+
+
 def check_invoice_intake():
     """The accounting-mailbox invoice intake (docs/22).
 
@@ -454,6 +480,7 @@ def main():
         check_support_alerts()
         check_vendors()
         check_stores()
+        check_licensing()
         check_invoice_intake()
     finally:
         frappe.destroy()

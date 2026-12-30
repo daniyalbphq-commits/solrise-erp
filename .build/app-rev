@@ -16,7 +16,22 @@
 # some other process rewrites underneath it.
 #
 #   branch                                     commit
-solrise_erp-app                                c1bef282cd1a470ce14c6f788dc3cee559b7d3c2
+solrise_erp-app                                21c96550ca60012bd2706a80bcdb5f5f7a45f38d
+
+# 2026-12-31  Store licensing (docs/24). New `Store License` DocType (store,
+#             license type/number, dates, expiry status, scanned copy,
+#             file_sha256), `Licensing` workspace and a Store License list/form
+#             UI (`public/js/licenses.js`) that previews and prints the scanned
+#             copy. `solrise_erp/licensing.py` uploads a scanned PDF/image from
+#             the list, extracts type/number/dates/authority/state (PDF text
+#             layer or Tesseract OCR via invoice_intake.extract), resolves the
+#             store by number/address and creates the record once - a matching
+#             file hash or license identity (store/type/number or dates) returns
+#             the existing record instead of duplicating it, and manual saves
+#             run the same dedupe. Daily `refresh_statuses` cron (0 1 * * *);
+#             verify_app_layer.py checks the DocType/fields/script/workspace;
+#             `stores` workspace links to Store License.
+#
 
 # 2026-12-31  Store address in every store picker. `Customer.store_address`
 #             (read-only Data) mirrors the linked Address as one line, and a
