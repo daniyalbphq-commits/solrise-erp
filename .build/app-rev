@@ -16,7 +16,7 @@
 # some other process rewrites underneath it.
 #
 #   branch                                     commit
-solrise_erp-app                                05be4cb1c0d95ddf3675145e1a1e0638d924be15
+solrise_erp-app                                c1bef282cd1a470ce14c6f788dc3cee559b7d3c2
 
 # 2026-12-31  Store address in every store picker. `Customer.store_address`
 #             (read-only Data) mirrors the linked Address as one line, and a
@@ -27,6 +27,10 @@ solrise_erp-app                                05be4cb1c0d95ddf3675145e1a1e0638d
 #             address. `stores.ensure_all` creates the field, syncs addresses
 #             and sets the search fields on migrate; the importer refreshes
 #             them too. verify_app_layer.py gates both. docs/18 section 1.1.
+#             Follow-up after live check: `_address_for` reads the Address
+#             name from `Dynamic Link` first instead of joining the child table
+#             in an ordered query (which failed silently, leaving the field
+#             empty).
 #
 
 # 2026-12-31  Invoice deadline Issues are excluded from the support SLA. ERPNext
