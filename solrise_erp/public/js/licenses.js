@@ -35,7 +35,7 @@
 		if (!field) return;
 		const url = frm.doc.scanned_copy;
 		if (!url) {
-			field..html(
+			field.$wrapper.html(
 				'<p class="text-muted">' +
 					__("Upload a scanned copy to preview and print it.") +
 					"</p>"
@@ -68,11 +68,11 @@
 				'" style="width:100%;height:600px;border:1px solid #d1d8dd;"></iframe>';
 		}
 		html += "</div>";
-		field..html(html);
-		field..find('[data-print-license="image"]').on("click", function () {
+		field.$wrapper.html(html);
+		field.$wrapper.find('[data-print-license="image"]').on("click", function () {
 			print_image(url, frm.doc.name);
 		});
-		field..find('[data-print-license="pdf"]').on("click", function () {
+		field.$wrapper.find('[data-print-license="pdf"]').on("click", function () {
 			window.open(url, "_blank");
 		});
 	}
