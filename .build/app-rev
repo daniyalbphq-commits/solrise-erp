@@ -16,7 +16,16 @@
 # some other process rewrites underneath it.
 #
 #   branch                                     commit
-solrise_erp-app                                efc451f047683dc0b0da8fc593aa2d11f63b29bb
+solrise_erp-app                                6499bebf977b1bd41ac43720e26b52a4bbe3cd5f
+
+# 2026-12-31  Invoice deadline Issues are excluded from the support SLA. ERPNext
+#             applies the default Issue SLA on every validate, so deadline alerts
+#             turned into "Service Level Agreement Failed" (ISS-2026-00023). The
+#             Issue now carries `solrise_invoice_deadline = 1`, and `after_insert`
+#             / `on_update` hooks (`deadlines.strip_deadline_sla`) clear the SLA
+#             fields. `install.apply_all` creates the Custom Field on migrate;
+#             `verify_app_layer.py` gates it. docs/22 section 4.7.
+#
 
 # 2026-12-30  Accounting-mailbox invoice intake (docs/22). Twice-daily IMAP
 #             pull (`pull_invoice_mail`) stores each attachment once by SHA-256

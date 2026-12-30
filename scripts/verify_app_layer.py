@@ -387,6 +387,7 @@ def check_invoice_intake():
         ("Vendor Invoice", "due_date"),
         ("Vendor Invoice", "deadline_flagged"),
         ("Vendor Invoice", "deadline_issue"),
+        ("Issue", "solrise_invoice_deadline"),
     ):
         check(f"{doctype}.{fieldname} field", field_exists(doctype, fieldname))
 

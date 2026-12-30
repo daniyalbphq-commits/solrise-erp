@@ -267,7 +267,11 @@ below after fixing the cause (e.g. linking the vendor to the store).
    distinct. Before creating, the job reuses any Issue already linked to the
    invoice, already carrying the same subject, or whose description names the
    invoice - a second alert is skipped and the invoice is linked to the
-   existing one.
+   existing one. The Issue is marked `solrise_invoice_deadline = 1` and the
+   `after_insert` / `on_update` hooks strip the support SLA
+   (`service_level_agreement`, `agreement_status`, `response_by`,
+   `resolution_by`, ...), because ERPNext otherwise applies the default Issue
+   SLA and the alert reads "Service Level Agreement Failed".
 3. Assigns the Issue to `invoice_deadline_assignee` (default
    `hr@solrisestores.com`) via `assign_to.add` with the assignment notification
    on, the same mechanism the customer portal uses. A missing/disabled user is
