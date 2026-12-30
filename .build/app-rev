@@ -16,7 +16,7 @@
 # some other process rewrites underneath it.
 #
 #   branch                                     commit
-solrise_erp-app                                eec1748fdc756d41e59815dd8e60328b8568fa51
+solrise_erp-app                                8deffa26dead1209dc2d9260211f4d72f25ec585
 
 # 2026-12-31  Store licensing (docs/24). New `Store License` DocType (store,
 #             license type/number, dates, expiry status, scanned copy,
@@ -282,3 +282,7 @@ solrise_erp-app                                eec1748fdc756d41e59815dd8e60328b8
 #             a site that already has the row. (docs/17 section 4.1)
 
 # Build retry requested after GitHub Actions degraded performance.
+
+# 2026-12-31  Fix Store License form script: `field.$wrapper` had been mangled to
+#             `field..` when the JS file was generated, which broke the Desk form
+#             (blank new-store-license screen). Restored the four `$wrapper` calls.
