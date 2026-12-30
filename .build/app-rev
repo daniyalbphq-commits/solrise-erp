@@ -16,7 +16,7 @@
 # some other process rewrites underneath it.
 #
 #   branch                                     commit
-solrise_erp-app                                21c96550ca60012bd2706a80bcdb5f5f7a45f38d
+solrise_erp-app                                eec1748fdc756d41e59815dd8e60328b8568fa51
 
 # 2026-12-31  Store licensing (docs/24). New `Store License` DocType (store,
 #             license type/number, dates, expiry status, scanned copy,
@@ -30,7 +30,8 @@ solrise_erp-app                                21c96550ca60012bd2706a80bcdb5f5f7
 #             the existing record instead of duplicating it, and manual saves
 #             run the same dedupe. Daily `refresh_statuses` cron (0 1 * * *);
 #             verify_app_layer.py checks the DocType/fields/script/workspace;
-#             `stores` workspace links to Store License.
+#             `stores` workspace links to Store License. Licensing workspace also
+#             lists System Manager so the admin sees the sidebar tab.
 #
 
 # 2026-12-31  Store address in every store picker. `Customer.store_address`
