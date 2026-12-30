@@ -99,10 +99,49 @@ def _issue_description(row):
 def _issue_subject(row):
 	due = str(row.get("due_date") or "")[:10]
 	state = "overdue" if due and due < nowdate() else "due"
-	subject = "Invoice {0} {1}: {2} - {3}".format(
-		state, due, row.get("vendor") or "", row.get("store") or ""
+	amount = row.get("amount") or 0
+	amount_text = " ({0})".format(fmt_money(amount)) if float(amount) else ""
+	subject = "Invoice {0} {1}: {2} - {3}{4}".format(
+		state, due, row.get("vendor") or "", row.get("store") or "", amount_text
 	)
 	return subject[:140]
+
+
+def _first_issue(filters):
+	try:
+		rows = frappe.get_all(
+			ISSUE,
+			filters=filters,
+			fields=["name"],
+			order_by="creation asc",
+			limit_page_length=1,
+		)
+	except Exception:
+		return None
+	return rows[0]["name"] if rows else None
+
+
+def _existing_issue_for(row, subject):
+	"""An Issue that already alerts on this invoice / business document.
+
+	A second Issue must never be raised: the invoice's linked issue is reused,
+	or a matching subject (vendor, store, due date, amount) or an Issue whose
+	description already names this invoice record.
+	"""
+	linked = row.get("deadline_issue")
+	if linked and frappe.db.exists(ISSUE, linked):
+		return linked
+	existing = _first_issue({"subject": subject})
+	if existing:
+		return existing
+	invoice_name = row.get("name")
+	if invoice_name:
+		existing = _first_issue(
+			{"description": ["like", "%<b>Invoice:</b> {0}<%".format(invoice_name)]}
+		)
+		if existing:
+			return existing
+	return None
 
 
 def _assign_issue(issue, assignee):
@@ -149,10 +188,10 @@ def _assign_issue(issue, assignee):
 		_log_error("Solrise deadlines: assign {0} to {1}".format(issue.name, assignee))
 
 
-def _create_issue(row, assignee):
+def _create_issue(row, assignee, subject=None):
 	meta = frappe.get_meta(ISSUE)
 	issue = frappe.new_doc(ISSUE)
-	issue.subject = _issue_subject(row)
+	issue.subject = subject or _issue_subject(row)
 	issue.description = _issue_description(row)
 	if meta.has_field("priority"):
 		priority = _safe_priority("High")
@@ -169,7 +208,7 @@ def _create_issue(row, assignee):
 
 def check_invoice_deadlines():
 	"""Daily job: flag Vendor Invoices due soon and raise an Issue for each."""
-	summary = {"checked": 0, "issues": 0, "errors": 0}
+	summary = {"checked": 0, "issues": 0, "skipped": 0, "errors": 0}
 	try:
 		if cint(_setting("disable_invoice_deadlines", 0)):
 			frappe.logger().info("invoice_intake.check_invoice_deadlines: disabled")
@@ -222,15 +261,30 @@ def _run_deadline_check(summary):
 			"invoice_date",
 			"due_date",
 			"amount",
+			"deadline_issue",
 		],
 		order_by="due_date asc",
 		limit_page_length=MAX_INVOICES_PER_RUN,
 	)
 
 	for row in rows:
+		if not row.get("due_date"):
+			continue
 		summary["checked"] += 1
 		try:
-			issue = _create_issue(row, assignee)
+			subject = _issue_subject(row)
+			existing = _existing_issue_for(row, subject)
+			if existing:
+				frappe.db.set_value(
+					INVOICE_DOCTYPE,
+					row["name"],
+					{"deadline_flagged": 1, "deadline_issue": existing},
+					update_modified=False,
+				)
+				frappe.db.commit()
+				summary["skipped"] += 1
+				continue
+			issue = _create_issue(row, assignee, subject)
 			frappe.db.set_value(
 				INVOICE_DOCTYPE,
 				row["name"],
