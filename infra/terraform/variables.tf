@@ -86,7 +86,7 @@ variable "instance_type" {
 variable "root_volume_size" {
   description = "Root EBS volume size in GiB. Holds podman volumes (sites, files, redis queue)."
   type        = number
-  default     = 80
+  default     = 160
 }
 
 variable "iam_instance_profile_name" {

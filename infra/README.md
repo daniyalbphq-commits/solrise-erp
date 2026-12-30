@@ -374,6 +374,7 @@ on the EBS volume (and are what the S3 sync protects).
 | Application layer check | `SITE_ENV=aws make verify` |
 | Chat behaviour + widget delivery | `SITE_ENV=aws make verify-chat` |
 | Clear caches (after a rollout, or if the site renders unstyled) | `SITE_ENV=aws make clear-cache` |
+| Grow the root disk | raise `root_volume_size` in `infra/terraform/terraform.tfvars`, `terraform apply` (EBS grows online), then run the `host` role (`ansible-playbook site.yml --tags host`) - its `growpart` + `resize2fs` steps extend the partition and ext4 filesystem to the new size |
 | Shell on the host | `ssh ubuntu@<eip>` or `aws ssm start-session --target <instance-id>`; when port 22 is blocked but AWS credentials work, `scripts/host-run.py '<cmd>'` runs a single command over SSM (`docs/16` §4) |
 | Bench shell | `podman exec -it solrise-backend bash` |
 | Migrate | `podman exec -it solrise-backend bench --site <site> migrate` |
@@ -410,7 +411,7 @@ Single-AZ database with 50 GiB of gp3 and a `t3.medium` EC2 host.
 | RDS backups | **$0** | $0 | Automated backups and the transaction logs behind point-in-time recovery are stored **free up to 100% of the provisioned storage** (50 GiB here, against a ~0.5 GiB database). That is why `db_backup_retention_days` defaults to the maximum of 35: the longest recovery window costs nothing extra at this size. It stops being free if the database grows to tens of GiB |
 | RDS Multi-AZ | off | off | Already off; it would double the compute line |
 | Performance Insights | off | off | Already off; the 7-day retention tier is free, longer is not |
-| EC2 host | `t3.medium`, ~$30/month + 80 GiB gp3 (~$6.4/month) | `t3.small` (~$15/month) | Frappe runs 2 gunicorn workers plus queue, scheduler, websocket, 2 Redis and Traefik containers, so 2 GiB of RAM is the practical floor; the role adds 4 GiB of swap, which makes it survival rather than comfortable |
+| EC2 host | `t3.medium`, ~$30/month + 160 GiB gp3 (~$12.8/month) | `t3.small` (~$15/month) | Frappe runs 2 gunicorn workers plus queue, scheduler, websocket, 2 Redis and Traefik containers, so 2 GiB of RAM is the practical floor; the role adds 4 GiB of swap, which makes it survival rather than comfortable |
 | Public IPv4 | ~$3.65/month | - | Charged for the EC2 Elastic IP whether or not the instance is running |
 | S3 | pennies | pennies | Media objects and any backups; lifecycle rules are already set |
 

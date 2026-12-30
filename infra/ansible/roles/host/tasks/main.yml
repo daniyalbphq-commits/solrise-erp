@@ -35,7 +35,40 @@
       - python3-boto3
       - unzip
       - tar
+      # Root volume growth (below): growpart + resize2fs.
+      - cloud-guest-utils
+      - e2fsprogs
     state: present
+
+# --- root volume growth ------------------------------------------------------
+# Raising `root_volume_size` in Terraform enlarges the EBS volume on a live
+# instance, but EBS only grows the block device: the partition and filesystem
+# keep the old size until told otherwise. These two commands grow both, and are
+# no-ops while the volume has not been enlarged.
+- name: Read the root filesystem device
+  ansible.builtin.command: findmnt -no SOURCE /
+  register: root_source
+  changed_when: false
+
+- name: Work out the root disk and partition number
+  ansible.builtin.set_fact:
+    root_device: "{{ root_source.stdout | trim }}"
+    root_disk: "{{ root_source.stdout | trim | regex_replace('p?[0-9]+$', '') }}"
+    root_partnum: "{{ root_source.stdout | trim | regex_replace('^.*[^0-9]([0-9]+)$', '\\1') }}"
+
+- name: Grow the root partition to fill the volume
+  ansible.builtin.command: "growpart {{ root_disk }} {{ root_partnum }}"
+  register: root_growpart
+  changed_when: root_growpart.rc == 0
+  failed_when: root_growpart.rc not in [0, 1]
+  when: root_device is match('^/dev/')
+
+- name: Grow the root filesystem to fill the partition
+  ansible.builtin.command: "resize2fs {{ root_device }}"
+  register: root_resize2fs
+  changed_when: "'Nothing to do' not in (root_resize2fs.stdout | default(''))"
+  failed_when: root_resize2fs.rc != 0
+  when: root_device is match('^/dev/')
 
 # The apt `podman-compose` (1.0.6) predates `--profile` and several compose
 # interpolation forms this repo relies on. Install a current release via pipx
