@@ -18,6 +18,13 @@ WORKSPACE = "Stores"
 MODULE = "Solrise ERP"
 CUSTOMER_DOCTYPE = "Customer"
 
+#: One-line address mirror of the store's linked Address. It exists so a store
+#: picker can search and display the address: Frappe link search only searches
+#: the linked DocType's `search_fields` (and shows them as the option's
+#: description), and the Address is a separate record keyed by name.
+ADDRESS_FIELD = "store_address"
+SEARCH_FIELDS = "store_code,store_address"
+
 #: Same audience as the `Solrise Vendors` workspace, so the two sit together in
 #: the sidebar for the people who work the vendor and store masters.
 WORKSPACE_ROLES = ("Solrise Admin", "Solrise Super Admin", "Accounts Manager")
@@ -122,11 +129,165 @@ def ensure_stores_workspace():
 		return None
 
 
+def format_address(address):
+	"""One-line address from an Address doc/dict: street, city, STATE ZIP."""
+	if not address:
+		return ""
+	parts = []
+	for line in (address.get("address_line1"), address.get("address_line2")):
+		line = (line or "").strip()
+		if line:
+			parts.append(line)
+	city = (address.get("city") or "").strip()
+	state = (address.get("state") or "").strip()
+	pincode = (address.get("pincode") or "").strip()
+	tail = " ".join(part for part in (state, pincode) if part)
+	if city and tail:
+		parts.append("{0}, {1}".format(city, tail))
+	elif city:
+		parts.append(city)
+	elif tail:
+		parts.append(tail)
+	return ", ".join(parts)
+
+
+def ensure_store_address_field():
+	"""Create the `Customer.store_address` Custom Field; return its name."""
+	try:
+		if not frappe.db.exists("DocType", CUSTOMER_DOCTYPE):
+			return None
+		name = "{0}-{1}".format(CUSTOMER_DOCTYPE, ADDRESS_FIELD)
+		if frappe.db.exists("Custom Field", name):
+			return name
+		doc = frappe.new_doc("Custom Field")
+		doc.dt = CUSTOMER_DOCTYPE
+		doc.fieldname = ADDRESS_FIELD
+		doc.label = "Store Address"
+		doc.fieldtype = "Data"
+		doc.insert_after = "store_code"
+		doc.read_only = 1
+		doc.description = (
+			"One-line address from the store's linked Address, kept in sync on "
+			"migrate so store pickers can search by address."
+		)
+		doc.insert(ignore_permissions=True)
+		frappe.db.commit()
+		frappe.clear_cache(doctype=CUSTOMER_DOCTYPE)
+		return name
+	except Exception:
+		_log_error("Solrise stores: ensure_store_address_field")
+		return None
+
+
+def _address_for(customer):
+	"""The Address record for a store: primary_address first, else a linked one."""
+	try:
+		primary = frappe.db.get_value(
+			CUSTOMER_DOCTYPE, customer, "primary_address"
+		) if frappe.get_meta(CUSTOMER_DOCTYPE).has_field("primary_address") else None
+	except Exception:
+		primary = None
+	fields = ["name", "address_line1", "address_line2", "city", "state", "pincode"]
+	if primary and frappe.db.exists("Address", primary):
+		return frappe.db.get_value("Address", primary, fields, as_dict=True)
+	try:
+		rows = frappe.get_all(
+			"Address",
+			filters=[
+				["Dynamic Link", "link_doctype", "=", CUSTOMER_DOCTYPE],
+				["Dynamic Link", "link_name", "=", customer],
+			],
+			fields=fields,
+			order_by="creation asc",
+			limit_page_length=1,
+		)
+		return rows[0] if rows else None
+	except Exception:
+		return None
+
+
+def sync_store_addresses():
+	"""Refresh `Customer.store_address` from each store's linked Address."""
+	try:
+		if not frappe.get_meta(CUSTOMER_DOCTYPE).has_field(ADDRESS_FIELD):
+			return 0
+	except Exception:
+		return 0
+	updated = 0
+	try:
+		for row in frappe.get_all(
+			CUSTOMER_DOCTYPE,
+			fields=["name", ADDRESS_FIELD],
+			limit_page_length=0,
+		):
+			line = format_address(_address_for(row["name"]))
+			if line and row.get(ADDRESS_FIELD) != line:
+				frappe.db.set_value(
+					CUSTOMER_DOCTYPE, row["name"], ADDRESS_FIELD, line,
+					update_modified=False,
+				)
+				updated += 1
+		if updated:
+			frappe.db.commit()
+		return updated
+	except Exception:
+		_log_error("Solrise stores: sync_store_addresses")
+		return updated
+
+
+def ensure_customer_search_fields():
+	"""Make Customer link pickers search by store code and address.
+
+	`search_fields` is a DocType property, so it is overridden through a
+	DocType-level Property Setter (upgrade-safe) rather than edited in place.
+	"""
+	try:
+		if not frappe.db.exists("DocType", CUSTOMER_DOCTYPE):
+			return None
+		if not frappe.get_meta(CUSTOMER_DOCTYPE).has_field(ADDRESS_FIELD):
+			return None
+		existing = frappe.db.get_value(
+			"Property Setter",
+			{
+				"doc_type": CUSTOMER_DOCTYPE,
+				"doctype_or_field": "DocType",
+				"property": "search_fields",
+			},
+			"name",
+		)
+		if existing:
+			doc = frappe.get_doc("Property Setter", existing)
+			if doc.value == SEARCH_FIELDS:
+				return SEARCH_FIELDS
+			doc.value = SEARCH_FIELDS
+			doc.save(ignore_permissions=True)
+		else:
+			doc = frappe.new_doc("Property Setter")
+			doc.doctype_or_field = "DocType"
+			doc.doc_type = CUSTOMER_DOCTYPE
+			doc.property = "search_fields"
+			doc.property_type = "Data"
+			doc.value = SEARCH_FIELDS
+			doc.insert(ignore_permissions=True)
+		frappe.db.commit()
+		frappe.clear_cache(doctype=CUSTOMER_DOCTYPE)
+		return SEARCH_FIELDS
+	except Exception:
+		_log_error("Solrise stores: ensure_customer_search_fields")
+		return None
+
+
 def ensure_all():
 	"""Apply everything this module owns; return a summary dict. Never raises."""
-	summary = {"workspace": None}
+	summary = {"workspace": None, "address_field": None, "addresses": 0, "search_fields": None}
 	try:
 		summary["workspace"] = ensure_stores_workspace()
 	except Exception:
 		_log_error("Solrise stores: ensure_all workspace")
+	try:
+		summary["address_field"] = ensure_store_address_field()
+		summary["addresses"] = sync_store_addresses()
+		summary["search_fields"] = ensure_customer_search_fields()
+	except Exception:
+		_log_error("Solrise stores: ensure_all address search")
 	return summary
