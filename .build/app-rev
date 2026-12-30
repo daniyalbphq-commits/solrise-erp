@@ -16,7 +16,18 @@
 # some other process rewrites underneath it.
 #
 #   branch                                     commit
-solrise_erp-app                                6499bebf977b1bd41ac43720e26b52a4bbe3cd5f
+solrise_erp-app                                05be4cb1c0d95ddf3675145e1a1e0638d924be15
+
+# 2026-12-31  Store address in every store picker. `Customer.store_address`
+#             (read-only Data) mirrors the linked Address as one line, and a
+#             DocType-level Property Setter sets `Customer.search_fields` to
+#             `store_code,store_address`; Frappe link search searches those
+#             fields and shows them as the option description, so Vendor
+#             Invoice / intake / any Customer link can be searched by code or
+#             address. `stores.ensure_all` creates the field, syncs addresses
+#             and sets the search fields on migrate; the importer refreshes
+#             them too. verify_app_layer.py gates both. docs/18 section 1.1.
+#
 
 # 2026-12-31  Invoice deadline Issues are excluded from the support SLA. ERPNext
 #             applies the default Issue SLA on every validate, so deadline alerts

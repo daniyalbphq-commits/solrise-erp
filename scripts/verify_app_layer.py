@@ -355,6 +355,21 @@ def check_vendors():
         )
 
 
+def check_stores():
+    """Store pickers search and display the store address (docs/18)."""
+    print("stores:")
+    check("Customer.store_address field", field_exists("Customer", "store_address"))
+    try:
+        search_fields = frappe.get_meta("Customer").search_fields or ""
+    except Exception:
+        search_fields = ""
+    check(
+        "Customer search_fields include store_address",
+        "store_address" in search_fields,
+        search_fields,
+    )
+
+
 def check_invoice_intake():
     """The accounting-mailbox invoice intake (docs/22).
 
@@ -438,6 +453,7 @@ def main():
         check_configuration_artifacts()
         check_support_alerts()
         check_vendors()
+        check_stores()
         check_invoice_intake()
     finally:
         frappe.destroy()

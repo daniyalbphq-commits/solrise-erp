@@ -18,7 +18,8 @@ What it creates per row:
 * a **Customer** named after the store - `Solrise 39` - carrying the sheet's state
   store number (`ND-9`) in a `store_code` custom field it ensures exists;
 * a linked **Address** with the street, city, state and ZIP, so the location is a
-  real record rather than a line of text;
+  real record rather than a line of text; the Customer also carries a one-line
+  `store_address` copy so store pickers can search and show the address;
 * a linked **Contact** for the manager, name and mobile number;
 * a **User login** for the manager, at most one per person, with their mobile number
   as the credential - managers *are* the customers in this deployment (docs/18
@@ -406,6 +407,12 @@ def main():
 	skipped = []
 	linked_users = set()
 	has_code_field = ensure_store_code_field()
+	try:
+		from solrise_erp import stores as stores_app
+
+		stores_app.ensure_store_address_field()
+	except Exception:
+		stores_app = None
 	if DEFAULT_PASSWORD:
 		ensure_login_options()
 	else:
@@ -442,6 +449,14 @@ def main():
 			skipped.append("%s: failed - see Error Log" % store)
 
 	frappe.db.commit()
+
+	if stores_app:
+		try:
+			updated = stores_app.sync_store_addresses()
+			stores_app.ensure_customer_search_fields()
+			print("  + store addresses refreshed: %d" % updated)
+		except Exception:
+			_report("Solrise stores: address sync")
 
 	print("  + customers created: %d" % created["customer"])
 	print("  + addresses created: %d" % created["address"])

@@ -57,6 +57,24 @@ Two deliberate choices:
   gap `docs/17` section 9.2 describes for permissions. Creating it from code means
   this data works whether or not the app is installed.
 
+### 1.1 Address in store pickers
+
+`solrise_erp.stores.ensure_all()` (run from `install.apply_all()` on every
+migrate) keeps the store address usable in every dropdown:
+
+* `Customer.store_address` (read-only Data) mirrors the store's linked `Address`
+  as one line - `808 Boundary RD NW, Mandan, ND 58554`. `sync_store_addresses()`
+  chooses `primary_address` if set, otherwise the first linked `Address`.
+* A DocType-level **Property Setter** sets `Customer.search_fields` to
+  `store_code,store_address`. Frappe link pickers search the linked DocType's
+  `search_fields` and render them as the option's description, so every Customer
+  link (Vendor Invoice `store`, Email Attachment Intake `store`, reports and
+  Desk lookups) now searches by store code or address and shows them under the
+  store name.
+
+`scripts/import_stores.py` refreshes the same field and search fields after a
+run.
+
 ## 2. Two identifiers, not one
 
 Including this because it is easy to conflate:
