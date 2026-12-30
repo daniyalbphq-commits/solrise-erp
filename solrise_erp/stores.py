@@ -191,18 +191,21 @@ def _address_for(customer):
 	if primary and frappe.db.exists("Address", primary):
 		return frappe.db.get_value("Address", primary, fields, as_dict=True)
 	try:
-		rows = frappe.get_all(
-			"Address",
-			filters=[
-				["Dynamic Link", "link_doctype", "=", CUSTOMER_DOCTYPE],
-				["Dynamic Link", "link_name", "=", customer],
-			],
-			fields=fields,
-			order_by="creation asc",
+		links = frappe.get_all(
+			"Dynamic Link",
+			filters={
+				"parenttype": "Address",
+				"link_doctype": CUSTOMER_DOCTYPE,
+				"link_name": customer,
+			},
+			fields=["parent"],
 			limit_page_length=1,
 		)
-		return rows[0] if rows else None
+		if not links:
+			return None
+		return frappe.db.get_value("Address", links[0].parent, fields, as_dict=True)
 	except Exception:
+		_log_error("Solrise stores: _address_for {0}".format(customer))
 		return None
 
 
