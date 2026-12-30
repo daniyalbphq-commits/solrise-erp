@@ -38,6 +38,7 @@ SHORTCUTS = (
 LINKS = (
 	{"type": "Card Break", "label": "Stores"},
 	{"type": "Link", "label": "Stores", "link_to": CUSTOMER_DOCTYPE, "link_type": "DocType"},
+	{"type": "Link", "label": "Store License", "link_to": "Store License", "link_type": "DocType"},
 	{"type": "Card Break", "label": "People"},
 	{"type": "Link", "label": "Contact", "link_to": "Contact", "link_type": "DocType"},
 	{"type": "Card Break", "label": "Locations"},

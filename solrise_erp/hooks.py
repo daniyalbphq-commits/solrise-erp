@@ -66,9 +66,10 @@ web_include_css = [_asset_url("css/solrise_portal.css")]
 # to them. One script serves all three forms; it only acts when the DocType is one of
 # these and the `invoices` HTML field exists (docs/20).
 doctype_js = {
-	"Customer": "public/js/invoices.js",
-	"Vendor": "public/js/invoices.js",
-	"Utility Provider": "public/js/invoices.js",
+    "Customer": "public/js/invoices.js",
+    "Vendor": "public/js/invoices.js",
+    "Utility Provider": "public/js/invoices.js",
+    "Store License": "public/js/licenses.js",
 }
 
 # --- boot ------------------------------------------------------------------------
@@ -130,6 +131,8 @@ scheduler_events = {
 		"0 8,20 * * *": ["solrise_erp.invoice_intake.processor.pull_invoice_mail"],
 		"0 9,21 * * *": ["solrise_erp.invoice_intake.processor.process_invoice_intake"],
 		"0 7 * * *": ["solrise_erp.invoice_intake.deadlines.check_invoice_deadlines"],
+		# Store license expiry status refresh (docs/24).
+		"0 1 * * *": ["solrise_erp.licensing.refresh_statuses"],
 	},
 	"daily": [
 		"solrise_erp.tasks.send_support_digest",

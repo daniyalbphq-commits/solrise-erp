@@ -382,6 +382,14 @@ def apply_all():
 	except Exception:
 		_log_error("Solrise install: invoice deadline field")
 
+	try:
+		# Store licensing workspace and expiry statuses (docs/24).
+		from solrise_erp import licensing
+
+		summary["licensing"] = licensing.ensure_all()
+	except Exception:
+		_log_error("Solrise install: licensing")
+
 	frappe.logger().info("install: apply_all %s", summary)
 	return summary
 

@@ -1,0 +1,205 @@
+{
+	"allow_import": 1,
+	"autoname": "",
+	"creation": "2026-12-31 00:00:00.000000",
+	"doctype": "DocType",
+	"engine": "InnoDB",
+	"field_order": [
+		"store",
+		"license_type",
+		"license_title",
+		"store_address",
+		"column_break_meta",
+		"state",
+		"issuing_authority",
+		"license_number",
+		"section_break_dates",
+		"issue_date",
+		"expiry_date",
+		"status",
+		"section_break_copy",
+		"scanned_copy",
+		"license_preview",
+		"notes",
+		"file_sha256"
+	],
+	"fields": [
+		{
+			"fieldname": "store",
+			"fieldtype": "Link",
+			"in_list_view": 1,
+			"in_standard_filter": 1,
+			"label": "Store",
+			"options": "Customer",
+			"reqd": 1
+		},
+		{
+			"fieldname": "license_type",
+			"fieldtype": "Select",
+			"in_list_view": 1,
+			"in_standard_filter": 1,
+			"label": "License Type",
+			"options": "Sales Tax\nPayroll Tax\nBusiness License\nLiquor License\nHealth Permit\nFire Permit\nSign Permit\nTobacco License\nWeights & Measures\nOther",
+			"reqd": 1
+		},
+		{
+			"fieldname": "license_title",
+			"fieldtype": "Data",
+			"label": "License Title"
+		},
+		{
+			"description": "Filled from the store's address so the license is self-describing.",
+			"fieldname": "store_address",
+			"fieldtype": "Data",
+			"label": "Store Address",
+			"read_only": 1
+		},
+		{
+			"fieldname": "column_break_meta",
+			"fieldtype": "Column Break"
+		},
+		{
+			"fieldname": "state",
+			"fieldtype": "Data",
+			"in_standard_filter": 1,
+			"label": "State / Jurisdiction"
+		},
+		{
+			"fieldname": "issuing_authority",
+			"fieldtype": "Data",
+			"label": "Issuing Authority"
+		},
+		{
+			"description": "License, permit or registration number printed on the document.",
+			"fieldname": "license_number",
+			"fieldtype": "Data",
+			"in_list_view": 1,
+			"label": "License Number"
+		},
+		{
+			"fieldname": "section_break_dates",
+			"fieldtype": "Section Break"
+		},
+		{
+			"fieldname": "issue_date",
+			"fieldtype": "Date",
+			"label": "Issue Date"
+		},
+		{
+			"fieldname": "expiry_date",
+			"fieldtype": "Date",
+			"in_list_view": 1,
+			"in_standard_filter": 1,
+			"label": "Expiry Date"
+		},
+		{
+			"default": "No Expiry",
+			"description": "Computed from the expiry date on save and by the daily status job.",
+			"fieldname": "status",
+			"fieldtype": "Select",
+			"in_list_view": 1,
+			"in_standard_filter": 1,
+			"label": "Status",
+			"options": "Active\nExpiring Soon\nExpired\nNo Expiry",
+			"read_only": 1
+		},
+		{
+			"fieldname": "section_break_copy",
+			"fieldtype": "Section Break",
+			"label": "Scanned Copy"
+		},
+		{
+			"description": "Upload the scanned license (PDF or image). The uploaded PDF is read to fill the fields; a duplicate license is not created twice.",
+			"fieldname": "scanned_copy",
+			"fieldtype": "Attach",
+			"label": "Scanned Copy"
+		},
+		{
+			"fieldname": "license_preview",
+			"fieldtype": "HTML",
+			"label": "Preview"
+		},
+		{
+			"fieldname": "notes",
+			"fieldtype": "Small Text",
+			"label": "Notes"
+		},
+		{
+			"fieldname": "file_sha256",
+			"fieldtype": "Data",
+			"hidden": 1,
+			"label": "File SHA-256",
+			"read_only": 1
+		}
+	],
+	"index_web_pages_for_search": 0,
+	"links": [],
+	"modified": "2026-12-31 00:00:00.000000",
+	"modified_by": "Administrator",
+	"module": "Solrise ERP",
+	"name": "Store License",
+	"naming_rule": "By script",
+	"owner": "Administrator",
+	"permissions": [
+		{
+			"role": "Accounts Manager",
+			"read": 1,
+			"write": 1,
+			"create": 1,
+			"delete": 1,
+			"report": 1,
+			"export": 1,
+			"import": 0,
+			"print": 1,
+			"email": 0,
+			"share": 0,
+			"submit": 0
+		},
+		{
+			"role": "HR Manager",
+			"read": 1,
+			"write": 1,
+			"create": 1,
+			"delete": 1,
+			"report": 1,
+			"export": 1,
+			"import": 0,
+			"print": 1,
+			"email": 0,
+			"share": 0,
+			"submit": 0
+		},
+		{
+			"role": "Solrise Admin",
+			"read": 1,
+			"write": 1,
+			"create": 1,
+			"delete": 1,
+			"report": 1,
+			"export": 1,
+			"import": 0,
+			"print": 1,
+			"email": 0,
+			"share": 0,
+			"submit": 0
+		},
+		{
+			"role": "System Manager",
+			"read": 1,
+			"write": 1,
+			"create": 1,
+			"delete": 1,
+			"report": 1,
+			"export": 1,
+			"import": 1,
+			"print": 1,
+			"email": 0,
+			"share": 0,
+			"submit": 0
+		}
+	],
+	"search_fields": "store,license_title,license_number,state,issuing_authority",
+	"sort_field": "expiry_date",
+	"sort_order": "ASC",
+	"track_changes": 1
+}
