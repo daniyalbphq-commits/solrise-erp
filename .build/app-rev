@@ -280,3 +280,5 @@ solrise_erp-app                                eec1748fdc756d41e59815dd8e60328b8
 #             "No permission to share Issue". Also reconciles the existing
 #             Custom DocPerm instead of skipping it, so a fix like this reaches
 #             a site that already has the row. (docs/17 section 4.1)
+
+# Build retry requested after GitHub Actions degraded performance.
