@@ -96,6 +96,15 @@ has_permission = {
     "Issue": "solrise_erp.permissions.issue_has_permission",
 }
 
+# Invoice-deadline alerts are internal AP notifications, not support tickets:
+# ERPNext's default Issue SLA would mark them "Service Level Agreement Failed".
+doc_events = {
+    "Issue": {
+        "after_insert": "solrise_erp.invoice_intake.deadlines.strip_deadline_sla",
+        "on_update": "solrise_erp.invoice_intake.deadlines.strip_deadline_sla",
+    },
+}
+
 
 # --- assistant -------------------------------------------------------------------
 # Two-key gate: a tool must exist in solrise_erp.assistant.tools.TOOL_REGISTRY *and*

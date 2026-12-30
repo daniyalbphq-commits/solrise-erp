@@ -374,6 +374,14 @@ def apply_all():
 	except Exception:
 		_log_error("Solrise install: stores workspace")
 
+	try:
+		# Marks deadline alerts so the support SLA is stripped from them.
+		from solrise_erp.invoice_intake import deadlines
+
+		summary["deadline_field"] = deadlines.ensure_issue_deadline_field()
+	except Exception:
+		_log_error("Solrise install: invoice deadline field")
+
 	frappe.logger().info("install: apply_all %s", summary)
 	return summary
 

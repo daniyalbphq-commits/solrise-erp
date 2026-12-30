@@ -30,6 +30,24 @@ DEFAULT_DAYS = 5
 DEFAULT_ASSIGNEE = "hr@solrisestores.com"
 HR_DEPARTMENT = "HR"
 MAX_INVOICES_PER_RUN = 200
+#: Marks an Issue as an invoice payment-deadline alert. ERPNext applies the
+#: default Issue SLA to every Issue, which turned these alerts into
+#: "Service Level Agreement Failed"; the flag lets us strip the SLA again.
+DEADLINE_FIELD = "solrise_invoice_deadline"
+SLA_FIELDS = (
+	"service_level_agreement",
+	"service_level_agreement_creation",
+	"agreement_status",
+	"response_by",
+	"resolution_by",
+	"sla_resolution_by",
+	"sla_resolution_date",
+	"first_response_time",
+	"first_responded_on",
+	"resolution_time",
+	"user_resolution_time",
+	"total_hold_time",
+)
 
 
 def _exists(doctype, name):
@@ -37,6 +55,51 @@ def _exists(doctype, name):
 		return bool(frappe.db.exists(doctype, name))
 	except Exception:
 		return False
+
+
+def ensure_issue_deadline_field():
+	"""Create the `Issue.solrise_invoice_deadline` Custom Field; return its name."""
+	try:
+		if not frappe.db.exists("DocType", ISSUE):
+			return None
+		name = "{0}-{1}".format(ISSUE, DEADLINE_FIELD)
+		if frappe.db.exists("Custom Field", name):
+			return name
+		doc = frappe.new_doc("Custom Field")
+		doc.dt = ISSUE
+		doc.fieldname = DEADLINE_FIELD
+		doc.label = "Invoice Deadline Alert"
+		doc.fieldtype = "Check"
+		doc.insert_after = "solrise_department"
+		doc.read_only = 1
+		doc.description = "Raised by the daily vendor-invoice deadline check; not an SLA-tracked support ticket."
+		doc.insert(ignore_permissions=True)
+		frappe.db.commit()
+		return name
+	except Exception:
+		_log_error("Solrise deadlines: ensure_issue_deadline_field")
+		return None
+
+
+def strip_deadline_sla(doc, method=None):
+	"""Remove the support SLA from an invoice-deadline Issue (doc_event).
+
+	ERPNext's `apply` runs on every Issue validate and has already stamped the
+	SLA fields by the time `after_insert` / `on_update` run. Clear them so the
+	alert never shows "Service Level Agreement Failed" or trips SLA crons.
+	"""
+	try:
+		if not doc.get(DEADLINE_FIELD):
+			return
+		meta = frappe.get_meta(ISSUE)
+		values = {field: None for field in SLA_FIELDS if meta.has_field(field)}
+		if not any(doc.get(field) for field in values):
+			return
+		frappe.db.set_value(ISSUE, doc.name, values, update_modified=False)
+		for field in values:
+			doc.set(field, None)
+	except Exception:
+		_log_error("Solrise deadlines: strip_deadline_sla {0}".format(doc.get("name")))
 
 
 def _safe_priority(value):
@@ -199,9 +262,12 @@ def _create_issue(row, assignee, subject=None):
 			issue.priority = priority
 	if meta.has_field("solrise_department"):
 		issue.set("solrise_department", HR_DEPARTMENT)
+	if meta.has_field(DEADLINE_FIELD):
+		issue.set(DEADLINE_FIELD, 1)
 	if meta.has_field("customer") and row.get("store"):
 		issue.customer = row.get("store")
 	issue.insert(ignore_permissions=True)
+	strip_deadline_sla(issue)
 	_assign_issue(issue, assignee)
 	return issue
 
