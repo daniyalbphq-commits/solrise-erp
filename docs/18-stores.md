@@ -1,7 +1,8 @@
 # 18 - The store list
 
-The 36 stores, their addresses and their managers, as imported from the operator's
+The 41 stores, their addresses and their managers, as imported from the operator's
 "New Stores info" spreadsheet into `Customer`, `Address` and `Contact` records.
+The last five are the Texas stores listed in section 1.1.
 
 Read alongside [`docs/17-customer-portal.md`](17-customer-portal.md): the portal
 resolves a reporting user as Contact → Customer, so it is this data that makes a
@@ -57,7 +58,26 @@ Two deliberate choices:
   gap `docs/17` section 9.2 describes for permissions. Creating it from code means
   this data works whether or not the app is installed.
 
-### 1.1 Address in store pickers
+### 1.1 Texas stores added directly
+
+The operator supplied five Texas stores (in addition to the 36 in the original
+spreadsheet), added to `fixtures/solrise_erp/stores.csv` and the importer:
+
+| Customer | Store code | Address |
+|---|---|---|
+| `Solrise TX-1` | `TX-1` | 13535 TX-6, Orange, TX 77632 |
+| `Solrise TX-2` | `TX-2` | 8850 Hwy 12, Orange, TX 77632 - **documents missing** |
+| `Solrise TX-4` | `TX-4` | 8519 Hwy 87, Orange, TX 77632 |
+| `Solrise TX-6` | `TX-6` | 1400 Hwy 12, Vidor, TX 77332 |
+| `Solrise TX-7` | `TX-7` | 20390 I-10, Vidor, TX 77332 |
+
+They use the state-scoped code as both the Customer suffix and `store_code` until
+an operator store number is assigned. No manager or phone was supplied, so like
+the MT stores they have a Customer + Address and no Contact/login yet. Two values
+were kept exactly as supplied for confirmation: the Vidor ZIP `77332` looks like
+`77662`, and `13535 TX-6` may be a highway number.
+
+### 1.2 Address in store pickers
 
 `solrise_erp.stores.ensure_all()` (run from `install.apply_all()` on every
 migrate) keeps the store address usable in every dropdown:
